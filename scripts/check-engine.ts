@@ -15,8 +15,10 @@
  * scenarios whose name holds one of the parts (case matters), in the same order, e.g.
  * pnpm check:engine -- S-TWIN PM-7. CHECK_ONLY=<part> does the same. A part that no name
  * holds fails the run.
+ *
+ * CHECK_LIST=1 pnpm -s check:engine prints every scenario name, one per line in run order, and runs none.
  */
-import { crashed, exitCode, runOnly, scenario, summary } from './engine-check/report'
+import { crashed, exitCode, runOnly, scenario as runScenario, summary } from './engine-check/report'
 import { sChSweep, sChTombFields, sChUnreadable } from './engine-check/scenarios/stored-rooms'
 import {
   sBotBufferCap,
@@ -173,6 +175,14 @@ import {
 } from './engine-check/scenarios/trade'
 import { sTwin, sTwinConfirm } from './engine-check/scenarios/twin'
 import { MIN } from './engine-check/world'
+
+// CHECK_LIST=1 prints the name of every scenario, in the order they run, and runs none.
+const listOnly = process.env.CHECK_LIST === '1'
+
+async function scenario(name: string, fn: () => Promise<void>): Promise<void> {
+  if (listOnly) console.log(name)
+  else await runScenario(name, fn)
+}
 
 async function main(): Promise<void> {
   const t0 = Date.now()
@@ -527,12 +537,12 @@ async function main(): Promise<void> {
   await scenario('S-RESTORE-RESCAN-CATCHUP (B lower key)', () => sRestoreRescanCatchup(true))
   await scenario('S-RESTORE-RESCAN-CATCHUP (B higher key)', () => sRestoreRescanCatchup(false))
   await scenario('S-DEV-FROZEN-FLOOD', sDevFrozenFlood)
-  summary(t0)
+  if (!listOnly) summary(t0)
 }
 
 // `pnpm check:engine -- <part> [<part> ...]` (pnpm may pass the `--` on) and CHECK_ONLY=<part>.
 const parts = [...process.argv.slice(2).filter((a) => a !== '--'), ...(process.env.CHECK_ONLY ? [process.env.CHECK_ONLY] : [])]
-if (parts.length > 0) {
+if (parts.length > 0 && !listOnly) {
   runOnly(parts)
   console.log(`only the scenarios whose name holds ${parts.map((o) => `'${o}'`).join(' or ')}`)
 }

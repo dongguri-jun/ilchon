@@ -1,0 +1,364 @@
+S-HUB
+S-HUB-HOLD
+S-HUB-REJECT-AFTER
+S-HUB-SEND-WAIT
+S-HUB-HANG
+S-HUB-CRASH-GEN
+S-HUB-PEER-OPTS
+S-MARKERS
+S-LEAK
+S-TWIN (A lower key)
+S-TWIN (A higher key)
+S-TWIN-CONFIRM
+S-LEAK-METHOD
+PM-1
+PM-2
+PM-3
+PM-4
+PM-4-SAME
+PM-5 (A lower key)
+PM-5 (A higher key)
+PM-6
+PM-WIRE
+PM-TOLD
+PM-7
+PM-8
+PM-RESEND
+PM-REOPEN
+PM-MOVE-TAG (a destination across a tag move and a remote reopen)
+S-REFLECT (A lower key)
+S-REFLECT (A higher key)
+S-M2-OWNER
+S-STOP-WRITE
+S-STOP-START
+S-SETTINGS-SAVE-FAIL
+S-BOOT-WAIT
+S-BOOT-STOP
+S-BOOT-RECONNECT
+S-BOOT-ROOM
+S-CH-SWEEP
+S-CH-UNREADABLE
+S-CH-TOMB-FIELDS
+S-CH-RESTORE-L
+S-CH-RESTORE-H
+S-CH-BOTH-LOST
+S-CH-ROOM-LOST (B lower)
+S-CH-ROOM-LOST (B higher)
+S-CH-STRANDED
+S-CH-STALE
+S-CH-LOST-WELCOME (a lost)
+S-CH-LOST-WELCOME (b key package gone)
+S-CH-LOST-WELCOME (c delivered, then failed)
+S-CH-SKEW-RESTORE
+S-CH-CRASH-MOVE
+S-CH-SPAM-MOVE
+S-CH-SPAM-REQ
+S-CH-QUIET (A lower key)
+S-CH-QUIET (A higher key)
+S-CH-STRANGER
+S-CH-ODD-ROOM
+S-CH-TWIN-RESTORE (B lower key)
+S-CH-TWIN-RESTORE (B higher key)
+S-CH-TWIN-DELETER-RESTORE (A lower key)
+S-CH-TWIN-DELETER-RESTORE (A higher key)
+S-CH-TWIN-MOVE (A lower key)
+S-CH-TWIN-MOVE (A higher key)
+S-CH-TWO-DEVICES (A lower key)
+S-CH-TWO-DEVICES (A higher key)
+S-CH-RESCAN (A lower, A first, 5 s)
+S-CH-RESCAN (A lower, A first, 90 s)
+S-CH-RESCAN (A lower, A first, 4 min)
+S-CH-RESCAN (A lower, B first, 5 s)
+S-CH-RESCAN (A lower, B first, 90 s)
+S-CH-RESCAN (A lower, B first, 4 min)
+S-CH-RESCAN (A higher, A first, 5 s)
+S-CH-RESCAN (A higher, A first, 90 s)
+S-CH-RESCAN (A higher, A first, 4 min)
+S-CH-RESCAN (A higher, B first, 5 s)
+S-CH-RESCAN (A higher, B first, 90 s)
+S-CH-RESCAN (A higher, B first, 4 min)
+S-CH-RESCAN one-sided (A lower, plain)
+S-CH-RESCAN one-sided (A lower, pinned)
+S-CH-RESCAN one-sided (A lower, full)
+S-CH-RESCAN one-sided (A lower, off-next-day)
+S-CH-RESCAN one-sided (A higher, plain)
+S-CH-RESCAN (A lower first, 6 min)
+S-CH-RESCAN background (B scans while A is away)
+S-CH-RESCAN background (A alone, back past its deadline)
+S-CH-QR-BEFORE-KP (the first QR waits for the key package)
+S-CH-RESCAN background return (late timers first)
+S-CH-RESCAN background return (visibility first)
+S-CH-RESCAN late return (timers-first, 45 s past the deadline)
+S-CH-RESCAN late return (timers-first, 60 s past the deadline)
+S-CH-RESCAN late return (visible-first, 45 s past the deadline)
+S-CH-RESCAN late return (visible-first, 60 s past the deadline)
+S-CH-RESCAN late return (browser-order, 45 s past the deadline)
+S-CH-RESCAN late return (browser-order, 60 s past the deadline)
+S-CH-RESCAN late return (restart, 45 s past the deadline)
+S-CH-RESCAN late return (restart, 60 s past the deadline)
+S-CH-RESCAN late return (timers-first, 120 s past the deadline)
+S-CH-RESCAN late return (visible-first, 120 s past the deadline)
+S-CH-RESCAN late return (restart, 120 s past the deadline)
+S-CH-RESCAN same code (B and C scan one QR)
+S-CH-KP-ROTATE (a QR after a join names the new key package)
+S-CH-RESCAN-FRESH (A lower)
+S-CH-RESCAN-FRESH (A higher)
+S-CH-RESCAN-AFTER-MOVE (A lower)
+S-CH-RESCAN-AFTER-MOVE (A higher)
+S-CH-DELETER-RESCAN (A lower, A first)
+S-CH-DELETER-RESCAN (A lower, B first)
+S-CH-DELETER-RESCAN (A higher, A first)
+S-CH-DELETER-RESCAN (A higher, B first)
+S-CH-DELETER-ONESIDED (A lower key)
+S-CH-DELETER-ONESIDED (A higher key)
+S-CH-EXPIRY
+S-CH-EXPIRY (rescan at once)
+S-CH-SCAN-ORDER (holder L, holder-first)
+S-CH-SCAN-ORDER (holder L, lacking-first)
+S-CH-SCAN-ORDER (holder L, holder-90s-late)
+S-CH-SCAN-ORDER (holder L, moved-30s)
+S-CH-SCAN-ORDER (holder H, holder-first)
+S-CH-SCAN-ORDER (holder H, lacking-first)
+S-CH-SCAN-ORDER (holder H, holder-90s-late)
+S-CH-SCAN-ORDER (holder H, moved-30s)
+S-CH-DELETED-ONESIDED (B lower key)
+S-CH-DELETED-ONESIDED (B higher key)
+S-BOT-SENTAT-FUTURE (A lower key)
+S-BOT-SENTAT-FUTURE (A higher key)
+S-CH-FORGED-HELLO
+S-CH-PREVIEW
+S-BOT-HOLDER-RESCAN (가) (A lower, A first, 60 s)
+S-BOT-HOLDER-RESCAN (가) (A lower, A first, 290 s)
+S-BOT-HOLDER-RESCAN (가) (A lower, B first, 60 s)
+S-BOT-HOLDER-RESCAN (가) (A lower, B first, 290 s)
+S-BOT-HOLDER-RESCAN (가) (A higher, A first, 60 s)
+S-BOT-HOLDER-RESCAN (가) (A higher, A first, 290 s)
+S-BOT-HOLDER-RESCAN (가) (A higher, B first, 60 s)
+S-BOT-HOLDER-RESCAN (가) (A higher, B first, 290 s)
+S-BOT-HOLDER-RESCAN (나) (matched, 5 s)
+S-BOT-HOLDER-RESCAN (나) (matched, 90 s)
+S-BOT-HOLDER-RESCAN (나) (matched, 4 min)
+S-BOT-HOLDER-RESCAN (라) (L first, 4 min delay, 5 s)
+S-BOT-HOLDER-RESCAN (라) (L first, 50 s delay, 4 min)
+S-BOT-HOLDER-RESCAN (라) (L first, 2 min delay, 4 min)
+S-BOT-HOLDER-RESCAN (라) (H first, 4 min delay, 5 s)
+S-BOT-HOLDER-RESCAN (라) (L→H only 6 min, L first)
+S-BOT-HOLDER-RESCAN (라) (L→H only 6 min, H first)
+S-BOT-HOLDER-RESCAN (라) (H→L only 6 min, L first)
+S-BOT-HOLDER-RESCAN (마) (a live thief sends a Welcome every 10 s)
+S-BOT-HOLDER-RESCAN (마) (a live thief floods a Welcome every second)
+S-BOT-HOLDER-RESCAN (바) (a thief asks while A scans)
+S-BOT-HOLDER-RESCAN (아) (B away for 30 min)
+S-BOT-HOLDER-RESCAN (아) (A, the L, back past its deadline + 1 min)
+S-HOLDER-FLAP (one reconnect 10 s after a late return)
+S-HOLDER-FLAP (reconnects every 10 s after a late return)
+S-RESUME-FLAP (codes, holder scan and peer time close with the window)
+S-RESUME-LATE-CLOSE (a window close that fires late keeps the backlog codes)
+S-RESUME-LATE-EXPIRE (a holder scan end that fires late waits for the backlog)
+S-BOT-REOPEN-BURST
+S-BOT-UNBUFFERED
+S-BOT-BUFFER-CAP
+S-CRASH-SWEEP
+K-CRASH-MATCH
+S-DLV-3
+S-RELOCK-INBOX
+S-DLV-4
+S-DLV-9b
+S-DLV-14
+S-DLV-15
+S-DLV-16
+S-DLV-18
+S-DLV-18b
+S-DLV-22
+S-DLV-HANG
+S-DLV-FLOOD
+S-DLV-INBOX-DUMP
+S-DLV-RX-SWEEP
+S-DLV-RESP-CAP
+S-DLV-1
+S-DLV-2
+S-DLV-POST
+S-DLV-DEL
+S-DLV-9 (A lower key)
+S-DLV-9 (A higher key)
+S-DLV-10
+S-DLV-21
+S-BOT-MX-LOOP
+S-DLV-TX-SWEEP
+S-DLV-5
+S-DLV-6
+S-DLV-7
+S-DLV-8
+S-DLV-8b
+S-DLV-RESTART-ONE
+S-DLV-RESTART-BOTH
+S-DLV-REORDER
+S-DLV-EDIT
+S-BOT-PROBE-SCRAPE
+S-DONE-USD
+S-TRD-CHAIN
+S-TRD-REFUSE
+S-TRD-WRITE-ORDER
+S-TRD-CRASH-EDIT
+S-TRD-CRASH-DEDUCT
+S-TRD-CRASH-WITHDRAW
+S-TRD-CRASH-RECORD
+S-TRD-RECEIVED
+S-TRD-BAD-OFFER
+S-TRD-MARKERS
+S-TRD-CHAT-MAX
+S-TRD-SUMS
+S-TRD-DELETED
+S-TRD-STEPS
+S-BOT-OFFER-SWAP
+S-BOT-UNMATCHED-INVOICE
+S-TRD-KEEP
+S-DLV-11
+S-DLV-12
+S-DLV-13
+S-DLV-17
+S-DLV-20
+S-DLV-DONE-DUP
+S-DLV-DONE-SWEEP
+S-REOPEN-MATCH (L loses)
+S-REOPEN-MATCH (H loses)
+S-REOPEN-MATCH (withdraw refused)
+S-REOPEN-DONE (stranded)
+S-REOPEN-DONE (refused, then lost)
+S-DLV-19
+S-DLV-19-HOLDER (late return while a completion waits)
+S-REOPEN-RESTART (A)
+S-REOPEN-RESTART (B)
+S-REOPEN-RESTART (B relock)
+S-TOMB-MEMO (A lower key)
+S-TOMB-MEMO (A higher key)
+S-READD-MATCH (A lower key)
+S-READD-MATCH (A higher key)
+S-READD-MEMO (A lower key)
+S-READD-MEMO (A higher key)
+S-SENTAT-READD
+S-REDEEMED-CODE
+S-REQUEST-RESTART
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 5 s, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 5 s, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 5 s, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 90 s, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 90 s, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 90 s, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 4 min, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 4 min, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 4 min, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 5 s, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 5 s, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 5 s, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 90 s, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 90 s, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 90 s, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 4 min, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 4 min, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 4 min, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, A first, 5 s, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, A first, 5 s, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, A first, 5 s, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, A first, 90 s, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, A first, 90 s, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, A first, 90 s, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, A first, 4 min, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, A first, 4 min, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, A first, 4 min, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, B first, 5 s, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, B first, 5 s, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, B first, 5 s, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, B first, 90 s, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, B first, 90 s, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, B first, 90 s, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, B first, 4 min, no restart)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, B first, 4 min, A restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A lower, B first, 4 min, B restarts)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, A first, 5 s, B moves again 2 h later)
+S-RESCAN-AFTER-MOVE-TWIN (A higher, B first, 5 s, B moves again 2 h later)
+S-FORMAT
+S-FORMAT-RETRY
+S-REC-12
+S-REC-NOWORDS
+S-REC-1
+S-REC-2
+S-REC-3
+S-REC-4
+S-REC-5
+S-REC-6
+S-REC-6b
+S-REC-7
+S-REC-8
+S-REC-9
+S-REC-10
+S-REC-13 (A lower key)
+S-REC-13 (A higher key)
+S-REC-14
+S-REC-15
+S-REC-16
+S-REC-16-LIST (key-takeover check answers after the list fetch)
+S-REC-LIST-STOP
+S-REC-MERGE-STOP
+S-REC-RESCAN (A lower key)
+S-REC-RESCAN (A higher key)
+S-REC-RESCAN-TWIN (A lower key)
+S-REC-RESCAN-TWIN (A higher key)
+S-REC-DONE
+S-REC-DAMAGED-CONTACTS
+S-REC-DAMAGED-TOMBSTONES
+S-REC-RETRY
+S-BOT-LIST-INSERT
+S-REC-LOG
+S-LOG-REDACT
+S-LOG-TWIN-STALE (A lower key)
+S-LOG-TWIN-STALE (A higher key)
+S-LOG-TWIN-OFFLINE (A lower key)
+S-LOG-TWIN-OFFLINE (A higher key)
+S-LOG-TWIN-RESCAN (A lower key)
+S-LOG-TWIN-RESCAN (A higher key)
+S-LOG-SWEEP
+S-DEV-ROOM-FULL
+S-DEV-CATCHUP-ORDER
+S-CATCHUP-AHEAD
+S-OFFER-PARTS
+S-DEV-REOPEN-PIN
+S-DEV-REOPEN-LIMIT
+S-DEV-ROOM-FLOOR-OLD
+S-DEV-PIN-STALE
+S-STALE-FREE
+S-SEND-FAILED
+S-FAILED-LINE
+S-CLOCK-BACK
+S-SHUTDOWN-RESET
+S-SHUTDOWN-RESET (fail)
+S-OLD-ROOM-SETTLED
+S-CATCHUP-SLOW
+S-ANSWER-LINE (no QR lately)
+S-ANSWER-LINE (QR on screen lately)
+S-SKEW-GENUINE
+S-SKEW-STALE
+S-SKEW-FIRST
+S-SKEW-FALLBACK
+S-SKEW-RESTART
+S-TWIN-RESCAN (pin, scan each other)
+S-TWIN-RESCAN (pin, A scans only)
+S-TWIN-RESCAN (limit, scan each other)
+S-TWIN-RESCAN (limit, A scans only)
+S-TWIN-RESCAN (free, scan each other)
+S-TWIN-RESCAN (free, A scans only)
+S-TWIN-FROZEN
+S-TWIN-RESCAN-BREAK
+S-TWIN-RESCAN-BREAK-LOW (A lower key, no earlier move, three breaks)
+S-FAILED-LINE-TWIN (A lower key)
+S-FAILED-LINE-TWIN (A higher key)
+S-ANSWER-LIMIT
+S-ANSWER-SEPARATE
+S-ANSWER-RETRY
+S-ANSWER-RETRY-TWIN
+S-RESTART-TWIN (room works)
+S-RESTART-TWIN (room fails later)
+S-RELINK-TWIN
+S-RESTORE-RESCAN-CATCHUP (B lower key)
+S-RESTORE-RESCAN-CATCHUP (B higher key)
+S-DEV-FROZEN-FLOOD
