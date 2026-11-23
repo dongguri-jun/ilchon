@@ -46,6 +46,9 @@ tool="${1:-}"
 [ "$#" -gt 0 ] && shift
 case "$tool" in
   dart)
+    if [ -n "${ILCHON_DART:-}" ] && { [ ! -x "$ILCHON_DART" ] || [ -d "$ILCHON_DART" ]; }; then
+      echo "pinned: ILCHON_DART is not executable: $ILCHON_DART" >&2; exit 127
+    fi
     bin="$(find_dart)" || { echo "pinned: no Dart SDK. Install Flutter ${pin:-from .fvmrc} with fvm, or set ILCHON_DART to its bin/cache/dart-sdk/bin/dart." >&2; exit 127; }
     exec "$bin" "$@" ;;
   flutter)

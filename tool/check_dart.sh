@@ -6,12 +6,16 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-PINNED="bash $PWD/tool/pinned.sh"
-DART="$PINNED dart"
+# An array, not a string: a repository path with spaces must stay one word.
+pinned=(bash "$PWD/tool/pinned.sh")
+dart() { "${pinned[@]}" dart "$@"; }
 
 # The pinned Dart and a Chrome for the browser step must exist; say what is missing instead of failing in the middle.
-$PINNED dart --version >/dev/null 2>&1 || { $PINNED dart --version >/dev/null; exit 127; }
-CHROME_EXECUTABLE="$($PINNED chrome --print-path)" || exit 127
+dart --version >/dev/null 2>&1 || { dart --version >/dev/null; exit 127; }
+# A CHROME_EXECUTABLE already set by the user wins; otherwise use the Chrome pinned.sh finds.
+if [ -z "${CHROME_EXECUTABLE:-}" ]; then
+  CHROME_EXECUTABLE="$("${pinned[@]}" chrome --print-path)" || exit 127
+fi
 export CHROME_EXECUTABLE
 
 # Where the Dart code lives. Not `.`: the checkout also holds node_modules, build output and worktrees.
@@ -25,14 +29,14 @@ for pubspec in packages/*/pubspec.yaml; do
   grep -q 'sdk: flutter' "$pubspec" || pure_packages+=("$(dirname "$pubspec")")
 done
 
-vm_tests() { for d in "${pure_packages[@]}"; do (cd "$d" && [ ! -d test ] || $DART test "$workers") || return 1; done; }
+vm_tests() { for d in "${pure_packages[@]}"; do (cd "$d" && [ ! -d test ] || dart test "$workers") || return 1; done; }
 # Exit code 79 is "no test carries the tag": fine for a package with nothing to compare across targets,
 # a failure for the packages that must run on every target.
 packages_with_web_tests=(packages/ilchon_core)
 web_tests() {
   local rc must
   for d in "${pure_packages[@]}"; do
-    (cd "$d" && [ ! -d test ] || $DART test "$workers" -p chrome -c dart2js,dart2wasm -t web)
+    (cd "$d" && [ ! -d test ] || dart test "$workers" -p chrome -c dart2js,dart2wasm -t web)
     rc=$?
     must=0; [[ " ${packages_with_web_tests[*]} " == *" $d "* ]] && must=1
     if [ "$rc" -eq 79 ] && [ "$must" -eq 0 ]; then continue; fi
@@ -41,11 +45,11 @@ web_tests() {
 }
 
 STEPS=(
-  "$DART pub get --enforce-lockfile"
-  "$DART format --output=none --set-exit-if-changed ${dirs[*]}"
-  "$DART analyze --fatal-infos ${dirs[*]}"
-  "$DART run tool/check_arch.dart"
-  "$DART test $workers tool"
+  "dart pub get --enforce-lockfile"
+  "dart format --output=none --set-exit-if-changed ${dirs[*]}"
+  "dart analyze --fatal-infos ${dirs[*]}"
+  "dart run tool/check_arch.dart"
+  "dart test $workers tool"
   vm_tests
   web_tests
 )
@@ -57,11 +61,11 @@ summary() {
   printf '  %4ss  total\n' "$((SECONDS - total_start))"
 }
 for step in "${STEPS[@]}"; do
-  echo; echo "=== ${step/$DART/dart}"
+  echo; echo "=== $step"
   start=$SECONDS
   $step
   rc=$?
-  names+=("${step/$DART/dart}"); secs+=("$((SECONDS - start))")
-  if [ "$rc" -ne 0 ]; then summary; echo "FAILED: ${step/$DART/dart} (exit $rc)"; exit "$rc"; fi
+  names+=("$step"); secs+=("$((SECONDS - start))")
+  if [ "$rc" -ne 0 ]; then summary; echo "FAILED: $step (exit $rc)"; exit "$rc"; fi
 done
 summary
