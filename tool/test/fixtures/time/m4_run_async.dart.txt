@@ -1,0 +1,7 @@
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('runs outside the fake clock', (tester) async {
+    await tester.runAsync(() async {});
+  });
+}

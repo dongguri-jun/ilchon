@@ -1,0 +1,7 @@
+import 'package:test/test.dart';
+
+void main() {
+  test('waits for real time', () async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  });
+}

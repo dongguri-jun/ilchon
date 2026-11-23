@@ -106,3 +106,39 @@ const Set<String> forbiddenInApplication = {
   'dart:core::Stopwatch',
   'dart:math::Random',
 };
+
+/// Real clocks and timers, as `<library>::<Name>` or `<library>::<Type>.<member>`. Time reaches `ilchon_core`
+/// and `ilchon_testkit` as an argument or a fake clock, so neither may read it.
+const Set<String> forbiddenClockIdentifiers = {
+  'dart:core::DateTime.now',
+  'dart:async::Timer',
+  'dart:async::Future.delayed',
+  'dart:core::Stopwatch',
+  'dart:io::sleep',
+  'dart:async::Zone.createTimer',
+};
+
+/// Folders of `ilchon_core` and `ilchon_testkit` (relative to the package) where [forbiddenClockIdentifiers] apply.
+const Set<String> clockFolders = {'lib', 'test'};
+
+/// Ways to wait for real time. Tests move a fake clock instead.
+const Set<String> forbiddenRealTimeIdentifiers = {
+  'dart:core::DateTime.now',
+  'dart:async::Future.delayed',
+  'dart:async::Timer',
+  'dart:async::Timer.periodic',
+  'dart:core::Stopwatch',
+  'dart:io::sleep',
+};
+
+/// `WidgetTester.runAsync`, matched by name: `flutter_test` does not resolve in a pure package.
+const String realTimeRunAsync = 'WidgetTester.runAsync';
+
+/// Where tests live, relative to the workspace root, as `<parent>/*/test` or `tool/test`.
+const Set<String> realTimeParents = {'packages', 'apps'};
+
+/// The one file that may wait for real time and read the clock. It is excused from both rules above.
+const String waitUntilPath = 'packages/ilchon_testkit/lib/src/realtime/wait_until.dart';
+
+/// Folders (at any depth) whose files may import [waitUntilPath].
+const Set<String> realTimeFolders = {'integration_test', 'test_realtime'};

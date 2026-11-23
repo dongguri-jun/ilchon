@@ -3,3 +3,5 @@
 tags:
   web:
     description: Pure rules whose results must be identical on the VM, dart2js and dart2wasm.
+
+timeout: 10s

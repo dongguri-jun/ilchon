@@ -1,3 +1,5 @@
 tags:
   web:
     description: Results that must be identical on the VM, dart2js and dart2wasm.
+
+timeout: 10s

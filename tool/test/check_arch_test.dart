@@ -160,7 +160,10 @@ void main() {
       final found = await violationsAfter({
         '$domain/payments/build/clock.dart': 'final a = DateTime.now();',
       }, resolve: true);
-      expect({for (final v in found) '${p.basename(v.path)} ${v.rule}'}, {'clock.dart identifier'});
+      expect(
+        {for (final v in found) '${p.basename(v.path)} ${v.rule}'},
+        {'clock.dart identifier', 'clock.dart d-clock'},
+      );
     });
 
     test('only the tool output folders of a member are skipped', () async {
@@ -319,6 +322,99 @@ void main() {
         for (final k in bad.keys) '$k.dart',
         'clock.dart',
       });
+    });
+  });
+
+  group('real time', () {
+    const testkit = 'packages/ilchon_testkit';
+    const waitUntil = '$testkit/lib/src/realtime/wait_until.dart';
+    const fixtures = 'tool/test/fixtures/time';
+
+    Future<Set<String>> found(String rule, Map<String, String> plant) async => {
+      for (final v in await violationsAfter(plant, resolve: true))
+        if (v.rule == rule) v.rule,
+    };
+
+    String fixture(String name) => File('$fixtures/$name.dart.txt').readAsStringSync();
+
+    const clocks = {
+      'DateTime.now': 'final a = DateTime.now();',
+      'Timer': "import 'dart:async';\nvoid f() => Timer(Duration.zero, () {});",
+      'Future.delayed': 'Future<void> f() => Future<void>.delayed(Duration.zero);',
+      'Stopwatch': 'final a = Stopwatch();',
+      'sleep': "import 'dart:io';\nvoid f() => sleep(Duration.zero);",
+      'Zone.current.createTimer': "import 'dart:async';\nvoid f() => Zone.current.createTimer(Duration.zero, () {});",
+    };
+    for (final MapEntry(key: name, value: code) in clocks.entries) {
+      test('check_arch d-clock $name', () async {
+        expect(await found('d-clock', {'$testkit/lib/x.dart': code}), {'d-clock'});
+        expect(await found('d-clock', {'$core/test/x.dart': code}), {'d-clock'});
+        expect(await found('d-clock', {'$core/lib/src/application/x.dart': code}), {'d-clock'});
+      });
+    }
+
+    test('check_arch clock look-alikes and other folders pass', () async {
+      expect(
+        await found('d-clock', {
+          '$testkit/lib/x.dart': "// DateTime.now()\nconst s = 'Stopwatch()';\nfinal a = DateTime(2026);",
+          'tool/x.dart': clocks['DateTime.now']!,
+        }),
+        isEmpty,
+      );
+    });
+
+    test('check_arch real-time M-2 Future.delayed', () async {
+      expect(await found('real-time', {'$core/test/m2.dart': fixture('m2_future_delayed')}), {'real-time'});
+    });
+
+    test('check_arch real-time M-3 Stopwatch', () async {
+      expect(await found('real-time', {'$testkit/test/m3.dart': fixture('m3_stopwatch')}), {'real-time'});
+    });
+
+    test('check_arch real-time M-4 WidgetTester.runAsync, matched by name', () async {
+      expect(await found('real-time', {'tool/test/m4.dart': fixture('m4_run_async')}), {'real-time'});
+      expect(await found('real-time', {'apps/ilchon_app/test/m4.dart': fixture('m4_run_async')}), {'real-time'});
+    });
+
+    test('check_arch real-time Timer.periodic, sleep and DateTime.now in any test folder', () async {
+      const periodic = "import 'dart:async';\nvoid f() => Timer.periodic(Duration.zero, (_) {});";
+      expect(await found('real-time', {'tool/test/x.dart': periodic}), {'real-time'});
+      expect(await found('real-time', {'$core/test/x.dart': clocks['sleep']!}), {'real-time'});
+      expect(await found('real-time', {'$testkit/test/x.dart': clocks['DateTime.now']!}), {'real-time'});
+    });
+
+    test('check_arch real-time reads tests only, and a fake clock or a look-alike passes', () async {
+      expect(
+        await found('real-time', {'tool/x.dart': clocks['Stopwatch']!, '$testkit/lib/y.dart': clocks['Stopwatch']!}),
+        isEmpty,
+      );
+      expect(
+        await found('real-time', {
+          '$core/test/x.dart': "void f(dynamic tester) {}\nclass Clock { void runAsync() {} }\nvoid g() => Clock().runAsync();\n// Future.delayed\n",
+        }),
+        isEmpty,
+      );
+    });
+
+    test('check_arch real-time and d-clock excuse wait_until.dart alone', () async {
+      const body =
+          "import 'dart:async';\nfinal a = DateTime.now();\nFuture<void> f() => Future<void>.delayed(Duration.zero);\n";
+      expect(await found('real-time', {waitUntil: body}), isEmpty);
+      expect(await found('d-clock', {waitUntil: body}), isEmpty);
+      expect(await found('d-clock', {'$testkit/lib/src/realtime/other.dart': body}), {'d-clock'});
+    });
+
+    test('wait_until.dart is imported from integration_test and test_realtime only', () async {
+      const import = "import '../lib/src/realtime/wait_until.dart';";
+      expect(await found('d-clock', {waitUntil: '', '$testkit/test/x.dart': import}), {'d-clock'});
+      expect(await found('d-clock', {waitUntil: '', '$testkit/lib/src/realtime/y.dart': "import 'wait_until.dart';"}), {
+        'd-clock',
+      });
+      expect(await found('d-clock', {waitUntil: '', '$testkit/lib/y.dart': "export 'src/realtime/wait_until.dart';"}), {
+        'd-clock',
+      });
+      expect(await found('d-clock', {waitUntil: '', '$testkit/integration_test/x.dart': import}), isEmpty);
+      expect(await found('d-clock', {waitUntil: '', '$testkit/test_realtime/x.dart': import}), isEmpty);
     });
   });
 

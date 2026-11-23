@@ -7,7 +7,8 @@
 /// Imports, exports and parts are read from the syntax tree of each file, so comments and strings never
 /// match. What a file can see is followed through `export` chains and conditional imports, so
 /// re-exporting a forbidden library does not hide it. Forbidden identifiers (`DateTime.now`, ...) need
-/// the resolved tree and are looked up only in `ilchon_core/lib/src`.
+/// the resolved tree and are looked up in `ilchon_core/lib/src`; real clocks and real-time waits in the
+/// folders `arch_rules.dart` names.
 library;
 
 import 'dart:io';
@@ -52,11 +53,13 @@ Future<List<Violation>> check(String root, {bool resolve = true}) async {
   for (final member in workspace.members) {
     out.addAll(_checkPubspec(workspace, member));
     out.addAll(_checkFiles(workspace, member));
+    out.addAll(_checkWaitUntilImports(workspace, member));
   }
   if (resolve) {
     for (final member in workspace.members.where((m) => m.name == 'ilchon_core')) {
       out.addAll(await _checkIdentifiers(workspace, member));
     }
+    out.addAll(await _checkTimeIdentifiers(workspace));
     out.addAll(await _checkMustNotCompile(workspace));
   }
   return out;
@@ -517,7 +520,7 @@ Future<List<Violation>> _checkIdentifiers(_Workspace ws, _Member core) async {
     if (result is! ResolvedUnitResult) continue;
     final at = ws.rel(file);
     result.unit.accept(
-      _ForbiddenUse(banned, layer == 'domain', (offset, what) {
+      _ForbiddenUse(banned, layer == 'domain', false, (offset, what) {
         out.add(
           Violation(at, result.lineInfo.getLocation(offset).lineNumber, 'identifier', '$layer may not use $what'),
         );
@@ -529,14 +532,20 @@ Future<List<Violation>> _checkIdentifiers(_Workspace ws, _Member core) async {
 }
 
 class _ForbiddenUse extends RecursiveAstVisitor<void> {
-  _ForbiddenUse(this.banned, this.noAsync, this.report);
+  _ForbiddenUse(this.banned, this.noAsync, this.matchRunAsync, this.report);
 
   final Set<String> banned;
   final bool noAsync;
+
+  /// Also report `WidgetTester.runAsync`, by name.
+  final bool matchRunAsync;
   final void Function(int offset, String what) report;
 
   void _element(Element? e, int offset) {
     if (e == null) return;
+    if (matchRunAsync && e.name == 'runAsync' && e.enclosingElement?.name == 'WidgetTester') {
+      report(offset, realTimeRunAsync);
+    }
     final lib = e.library?.uri.toString() ?? '';
     final owner = e.enclosingElement;
     final keys = {'$lib::${e.name}', if (owner is InterfaceElement) '$lib::${owner.name}.${e.name}'};
@@ -548,8 +557,18 @@ class _ForbiddenUse extends RecursiveAstVisitor<void> {
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
     _element(node.element, node.offset);
+    if (matchRunAsync && node.name == 'runAsync' && node.element == null && _isMemberAccess(node)) {
+      report(node.offset, realTimeRunAsync);
+    }
     super.visitSimpleIdentifier(node);
   }
+
+  static bool _isMemberAccess(SimpleIdentifier node) => switch (node.parent) {
+    MethodInvocation(:final target, :final methodName) => target != null && methodName == node,
+    PrefixedIdentifier(:final identifier) => identifier == node,
+    PropertyAccess(:final propertyName) => propertyName == node,
+    _ => false,
+  };
 
   @override
   void visitNamedType(NamedType node) {
@@ -573,6 +592,78 @@ class _ForbiddenUse extends RecursiveAstVisitor<void> {
   void visitExpressionFunctionBody(ExpressionFunctionBody node) {
     if (noAsync && node.isAsynchronous) report(node.offset, 'async functions');
     super.visitExpressionFunctionBody(node);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Real time: clocks in core and testkit, waiting in tests
+
+/// Dart files of [dir], recursively; none when it does not exist.
+List<String> _dartFilesIn(String dir) => !Directory(dir).existsSync()
+    ? const []
+    : [
+        for (final f in Directory(dir).listSync(recursive: true))
+          if (f is File && f.path.endsWith('.dart') && !p.split(p.relative(f.path, from: dir)).contains('.dart_tool'))
+            f.path,
+      ];
+
+/// Rules `d-clock` and `real-time`, with the files each reads.
+Future<List<Violation>> _checkTimeIdentifiers(_Workspace ws) async {
+  final excused = p.join(ws.root, waitUntilPath);
+  final clockFiles = <String>{
+    for (final m in ws.members.where((m) => m.name == 'ilchon_core' || m.name == 'ilchon_testkit'))
+      for (final folder in clockFolders) ..._dartFilesIn(p.join(m.dir, folder)),
+  };
+  final realTimeFiles = <String>{
+    for (final parent in realTimeParents)
+      if (Directory(p.join(ws.root, parent)).existsSync())
+        for (final d in Directory(p.join(ws.root, parent)).listSync().whereType<Directory>())
+          ..._dartFilesIn(p.join(d.path, 'test')),
+    ..._dartFilesIn(p.join(ws.root, 'tool', 'test')),
+  };
+  final files = {...clockFiles, ...realTimeFiles}.where((f) => !p.equals(f, excused)).toList()..sort();
+  if (files.isEmpty) return const [];
+  final out = <String, Violation>{};
+  final collection = AnalysisContextCollection(includedPaths: files);
+  for (final file in files) {
+    final result = await collection.contextFor(file).currentSession.getResolvedUnit(file);
+    if (result is! ResolvedUnitResult) continue;
+    final at = ws.rel(file);
+    for (final (rule, wanted, banned, runAsync) in [
+      ('d-clock', clockFiles, forbiddenClockIdentifiers, false),
+      ('real-time', realTimeFiles, forbiddenRealTimeIdentifiers, true),
+    ]) {
+      if (!wanted.contains(file)) continue;
+      result.unit.accept(
+        _ForbiddenUse(banned, false, runAsync, (offset, what) {
+          final v = Violation(at, result.lineInfo.getLocation(offset).lineNumber, rule, 'may not use $what');
+          out[v.toString()] = v;
+        }),
+      );
+    }
+  }
+  await collection.dispose();
+  return out.values.toList();
+}
+
+/// `wait_until.dart` is imported, or re-exported, only from `integration_test/` and `test_realtime/` folders.
+Iterable<Violation> _checkWaitUntilImports(_Workspace ws, _Member member) sync* {
+  final target = p.join(ws.root, waitUntilPath);
+  for (final file in _dartFiles(member)) {
+    if (p.split(p.relative(file, from: ws.root)).any(realTimeFolders.contains)) continue;
+    for (final e in _edgesOf(file)) {
+      if (e.kind == 'part' || e.kind == 'part of') continue;
+      final t = _resolve(ws, member, file, e.uri);
+      if (t is _Unfollowable) continue;
+      if (_reach(ws, member, t).any((r) => r.target is _Inside && p.equals((r.target as _Inside).file, target))) {
+        yield Violation(
+          ws.rel(file),
+          e.line,
+          'd-clock',
+          'wait_until.dart may be used only from integration_test/ and test_realtime/',
+        );
+      }
+    }
   }
 }
 

@@ -1,0 +1,8 @@
+import 'package:test/test.dart';
+
+void main() {
+  test('measures real time', () {
+    final watch = Stopwatch()..start();
+    expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(0));
+  });
+}
