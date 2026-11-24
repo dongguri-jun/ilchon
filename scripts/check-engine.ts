@@ -16,7 +16,8 @@
  * pnpm check:engine -- S-TWIN PM-7. CHECK_ONLY=<part> does the same. A part that no name
  * holds fails the run.
  *
- * CHECK_LIST=1 pnpm -s check:engine prints every scenario name, one per line in run order, and runs none.
+ * CHECK_LIST=1 pnpm -s check:engine prints every scenario name, one per line in run order, and runs none;
+ * it ignores CHECK_ONLY and the parts, so the list is always complete.
  */
 import { crashed, exitCode, runOnly, scenario as runScenario, summary } from './engine-check/report'
 import { sChSweep, sChTombFields, sChUnreadable } from './engine-check/scenarios/stored-rooms'
@@ -176,12 +177,11 @@ import {
 import { sTwin, sTwinConfirm } from './engine-check/scenarios/twin'
 import { MIN } from './engine-check/world'
 
-// CHECK_LIST=1 prints the name of every scenario, in the order they run, and runs none.
 const listOnly = process.env.CHECK_LIST === '1'
 
-async function scenario(name: string, fn: () => Promise<void>): Promise<void> {
+async function scenario(name: string, fn: () => Promise<void>, opts: { knownBug?: string } = {}): Promise<void> {
   if (listOnly) console.log(name)
-  else await runScenario(name, fn)
+  else await runScenario(name, fn, opts)
 }
 
 async function main(): Promise<void> {

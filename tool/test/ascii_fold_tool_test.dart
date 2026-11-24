@@ -54,4 +54,38 @@ void main() {
     expect(text, contains(r"0xff3c: '\\',"));
     expect(renderTable({0xa0: ' '}), renderTable({0xa0: ' '}));
   });
+
+  group('with the pinned source', () {
+    final source = pinnedSource([
+      '${Platform.environment['HOME']}/.cache/ilchon/NormalizationTest-$unicodeVersion.txt',
+      '.local/공식문서/standards-flutter-protocol/unicode/NormalizationTest-$unicodeVersion.txt',
+    ]);
+    final skip = source == null ? 'the pinned NormalizationTest source is not on this machine' : null;
+
+    test('generate writes the table that verify accepts, and verify exits 1 when a byte differs', () {
+      final root = Directory.systemTemp.createTempSync('ascii_fold_root');
+      addTearDown(() => root.deleteSync(recursive: true));
+      expect(
+        run(['verify', '--source', source!.path], root: root.path, err: StringBuffer()),
+        1,
+        reason: 'no table yet',
+      );
+      expect(run(['generate', '--source', source.path], root: root.path, out: StringBuffer()), 0);
+      expect(run(['verify', '--source', source.path], root: root.path, out: StringBuffer()), 0);
+      final table = File(p.join(root.path, tablePath));
+      table.writeAsStringSync('${table.readAsStringSync()} ');
+      final err = StringBuffer();
+      expect(run(['verify', '--source', source.path], root: root.path, err: err), 1);
+      expect(err.toString(), contains('differs'));
+    }, skip: skip);
+  });
+}
+
+/// A copy of the pinned source on this machine, or null: the sources are not in the repository.
+File? pinnedSource(List<String> candidates) {
+  for (final path in candidates) {
+    final file = File(path);
+    if (file.existsSync()) return file;
+  }
+  return null;
 }

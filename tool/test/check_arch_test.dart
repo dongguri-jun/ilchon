@@ -353,6 +353,13 @@ void main() {
       });
     }
 
+    test('check_arch a real clock in application is also an identifier violation', () async {
+      expect(await rulesAfter({'$application/x.dart': clocks['DateTime.now']!}, resolve: true), {
+        'identifier',
+        'd-clock',
+      });
+    });
+
     test('check_arch clock look-alikes and other folders pass', () async {
       expect(
         await found('d-clock', {
