@@ -209,7 +209,11 @@ export function withSeed<T>(name: string, fn: () => T): T {
   seeded = true
   try {
     const result = fn()
-    if (typeof (result as { then?: unknown } | null | undefined)?.then === 'function') throw new Error(`withSeed takes a synchronous function: ${name}`)
+    if (typeof (result as { then?: unknown } | null | undefined)?.then === 'function') {
+      // Node ends the process on an unhandled rejection, even when the caller catches the error below.
+      Promise.resolve(result).catch(() => {})
+      throw new Error(`withSeed takes a synchronous function: ${name}`)
+    }
     return result
   } finally {
     if (own) Object.defineProperty(target, 'getRandomValues', own)

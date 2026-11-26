@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { setImmediate } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { randomBytes } from '@noble/hashes/utils.js'
 import { defineFunction, withSeed } from './kit'
@@ -90,8 +91,11 @@ test('a seed inside a seed is refused, and the outer stream goes on', () => {
 })
 
 test('a function whose result has a then method is refused, after the real function is back', () => {
+  const throwingThen = () => {
+    throw new RangeError('then')
+  }
   // biome-ignore lint/suspicious/noThenProperty: thenables that are not promises are what is refused here
-  const results: Array<() => unknown> = [async () => 1, () => ({ then: () => {} }), () => Object.assign(() => 0, { then: () => {} })]
+  const results: Array<() => unknown> = [async () => 1, () => ({ then: () => {} }), () => Object.assign(() => 0, { then: () => {} }), () => ({ then: throwingThen })]
   for (const fn of results) {
     assert.throws(() => withSeed(FIXED.name, fn), /synchronous/)
     assertRestored()
@@ -100,6 +104,19 @@ test('a function whose result has a then method is refused, after the real funct
     withSeed(FIXED.name, () => take(64)),
     FIXED.hex,
   )
+})
+
+test('the rejection of a refused async function is not left unhandled', async () => {
+  assert.throws(
+    () =>
+      withSeed(FIXED.name, async () => {
+        throw new RangeError('boom')
+      }),
+    /synchronous/,
+  )
+  assertRestored()
+  // An unhandled rejection is reported only after the microtasks have run; stay in the test until then.
+  await setImmediate()
 })
 
 test('--dump prints the first bytes of the stream as one line of hex', () => {
