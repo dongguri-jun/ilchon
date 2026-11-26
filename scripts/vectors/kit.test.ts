@@ -16,7 +16,9 @@ const FIXED = {
 
 const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex')
 const take = (length: number) => hex(crypto.getRandomValues(new Uint8Array(length)))
-const kit = (...args: string[]) => spawnSync(process.execPath, [...process.execArgv.filter((a) => a !== '--test'), fileURLToPath(new URL('./kit.ts', import.meta.url)), ...args], { encoding: 'utf8' })
+const KIT = new URL('./kit.ts', import.meta.url)
+const node = (args: string[], input?: string) => spawnSync(process.execPath, [...process.execArgv.filter((a) => a !== '--test'), ...args], { encoding: 'utf8', input })
+const kit = (...args: string[]) => node([fileURLToPath(KIT), ...args])
 
 test('getRandomValues hands out the fixed stream, continuing across calls of any size', () => {
   assert.equal(
@@ -106,6 +108,22 @@ test('a function whose result has a then method is refused, after the real funct
   )
 })
 
+test('the real function is back before the result is asked for then', () => {
+  let seen: unknown
+  const result = {
+    // biome-ignore lint/suspicious/noThenProperty: reading then is what is observed here
+    get then() {
+      seen = crypto.getRandomValues
+      return undefined
+    },
+  }
+  assert.equal(
+    withSeed(FIXED.name, () => result),
+    result,
+  )
+  assert.equal(seen, REAL)
+})
+
 test('the rejection of a refused async function is not left unhandled', async () => {
   assert.throws(
     () =>
@@ -117,6 +135,16 @@ test('the rejection of a refused async function is not left unhandled', async ()
   assertRestored()
   // An unhandled rejection is reported only after the microtasks have run; stay in the test until then.
   await setImmediate()
+})
+
+test('a script read from standard input can import withSeed', () => {
+  const script = `
+    import { withSeed } from ${JSON.stringify(KIT.href)}
+    console.log(withSeed('${FIXED.name}', () => Buffer.from(crypto.getRandomValues(new Uint8Array(64))).toString('hex')))
+  `
+  const ran = node(['-'], script)
+  assert.equal(ran.status, 0, ran.stderr)
+  assert.equal(ran.stdout, `${FIXED.hex}\n`)
 })
 
 test('--dump prints the first bytes of the stream as one line of hex', () => {

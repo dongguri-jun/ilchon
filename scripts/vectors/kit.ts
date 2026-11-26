@@ -207,19 +207,20 @@ export function withSeed<T>(name: string, fn: () => T): T {
   }
   Object.defineProperty(target, 'getRandomValues', { configurable: true, writable: true, value: fill })
   seeded = true
+  let result: T
   try {
-    const result = fn()
-    if (typeof (result as { then?: unknown } | null | undefined)?.then === 'function') {
-      // Node ends the process on an unhandled rejection, even when the caller catches the error below.
-      Promise.resolve(result).catch(() => {})
-      throw new Error(`withSeed takes a synchronous function: ${name}`)
-    }
-    return result
+    result = fn()
   } finally {
     if (own) Object.defineProperty(target, 'getRandomValues', own)
     else Reflect.deleteProperty(target, 'getRandomValues')
     seeded = false
   }
+  if (typeof (result as { then?: unknown } | null | undefined)?.then === 'function') {
+    // Node ends the process on an unhandled rejection, even when the caller catches the error below.
+    Promise.resolve(result).catch(() => {})
+    throw new Error(`withSeed takes a synchronous function: ${name}`)
+  }
+  return result
 }
 
 function main(args: string[]): void {
@@ -232,4 +233,12 @@ function main(args: string[]): void {
   console.log(Buffer.from(seededStream(name)(Number(count))).toString('hex'))
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2))
+function isEntryPoint(): boolean {
+  try {
+    return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+  } catch {
+    return false
+  }
+}
+
+if (isEntryPoint()) main(process.argv.slice(2))
