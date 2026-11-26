@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { randomBytes } from '@noble/hashes/utils.js'
+import { defineFunction, withSeed } from './kit'
+
+const FIXED = JSON.parse(readFileSync(new URL('../../spec/vectors/seeded_entropy.json', import.meta.url), 'utf8')) as { name: string; hex: string }
+
+const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex')
+const take = (length: number) => hex(crypto.getRandomValues(new Uint8Array(length)))
+const kit = (...args: string[]) => spawnSync(process.execPath, [...process.execArgv.filter((a) => a !== '--test'), fileURLToPath(new URL('./kit.ts', import.meta.url)), ...args], { encoding: 'utf8' })
+
+test('getRandomValues hands out the fixed stream, continuing across calls of any size', () => {
+  assert.equal(
+    withSeed(FIXED.name, () => take(64)),
+    FIXED.hex,
+  )
+  assert.equal(
+    withSeed(FIXED.name, () => take(10) + take(0) + take(30) + take(24)),
+    FIXED.hex,
+  )
+})
+
+test('a view gets the bytes in place and nothing around it changes', () => {
+  const buffer = new Uint8Array(16)
+  const view = new Uint32Array(buffer.buffer, 4, 2)
+  const returned = withSeed(FIXED.name, () => crypto.getRandomValues(view))
+  assert.equal(returned, view)
+  assert.equal(hex(buffer), `00000000${FIXED.hex.slice(0, 16)}00000000`)
+})
+
+test('code that asks through a library is seeded too', () => {
+  assert.equal(
+    withSeed(FIXED.name, () => hex(randomBytes(64))),
+    FIXED.hex,
+  )
+})
+
+test('a request the platform refuses is refused and uses no seeded bytes', () => {
+  withSeed(FIXED.name, () => {
+    assert.throws(() => crypto.getRandomValues(new Uint8Array(65_537)), { name: 'QuotaExceededError' })
+    assert.throws(() => crypto.getRandomValues(new Float64Array(1) as unknown as Uint8Array<ArrayBuffer>), { name: 'TypeMismatchError' })
+    assert.equal(take(64), FIXED.hex)
+  })
+})
+
+test('the real function is back after a return, a throw and a settled promise', async () => {
+  const real = crypto.getRandomValues
+  const assertRestored = () => {
+    assert.equal(crypto.getRandomValues, real)
+    assert.notEqual(take(32), FIXED.hex.slice(0, 64))
+  }
+  withSeed(FIXED.name, () => take(1))
+  assertRestored()
+  assert.throws(
+    () =>
+      withSeed(FIXED.name, () => {
+        throw new RangeError('boom')
+      }),
+    RangeError,
+  )
+  assertRestored()
+  const later = withSeed(FIXED.name, async () => {
+    const first = take(10)
+    await Promise.resolve()
+    return first + take(54)
+  })
+  assert.throws(() => withSeed('other', () => 0), /already running/)
+  assert.equal(await later, FIXED.hex)
+  assertRestored()
+  await assert.rejects(
+    withSeed(FIXED.name, () => Promise.reject(new TypeError('no'))),
+    TypeError,
+  )
+  assertRestored()
+})
+
+test('--dump prints the first bytes of the stream as one line of hex', () => {
+  const ran = kit('--dump', 'abc', '40')
+  const block = (i: number) =>
+    createHash('sha256')
+      .update(`abc\0\0\0${String.fromCharCode(i)}`)
+      .digest('hex')
+  assert.equal(ran.status, 0, ran.stderr)
+  assert.equal(ran.stdout, `${(block(0) + block(1)).slice(0, 80)}\n`)
+})
+
+test('--dump without a whole byte count fails with one line', () => {
+  const ran = kit('--dump', 'abc', '-1')
+  assert.equal(ran.status, 64)
+  assert.match(ran.stderr, /^ERROR [^\n]*\n$/)
+})
+
+test('an override replaces the result of its case and marks it corrected', () => {
+  const half = (n: number) => {
+    if (n < 0) throw new RangeError('negative')
+    return n / 2
+  }
+  const { cases } = defineFunction(
+    ['n'],
+    half,
+    [
+      ['even', [4]],
+      ['odd', [3]],
+      ['negative', [-1]],
+    ],
+    {
+      expectedOverride: {
+        odd: { corrected: '1', error: 'TypeError' },
+        negative: { corrected: '2', expected: undefined },
+      },
+    },
+  )
+  assert.deepEqual(cases, [
+    { name: 'even', input: { n: 4 }, expected: 2 },
+    { name: 'odd', input: { n: 3 }, error: 'TypeError', corrected: '1' },
+    { name: 'negative', input: { n: -1 }, expected: { $: 'undefined' }, corrected: '2' },
+  ])
+})
+
+test('an override that names no case is an error', () => {
+  assert.throws(() => defineFunction(['n'], (n: number) => n, [['one', [1]]], { expectedOverride: { two: { corrected: '1', expected: 2 } } }), /missing case: two/)
+})

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:ilchon_core/ilchon_core.dart';
 import 'package:ilchon_testkit/ilchon_testkit.dart';
 import 'package:test/test.dart';
@@ -111,23 +113,31 @@ final class Port {
 }
 
 /// Checks every case of the vector file [json] against [ports], one test per function, and that every case
-/// line of the file was read and checked.
-void checkVectors(String json, Map<String, Port> ports) {
+/// line of the file was read and checked. The name of a test ends in `[corrected <number>]` for each
+/// correction among its cases.
+///
+/// [pending] is for a file whose functions are not all ported yet: it leaves out the two tests of the file
+/// as a whole (ports match functions, every case line is read).
+void checkVectors(String json, Map<String, Port> ports, {bool pending = false}) {
   final file = VectorFile.parse(json);
+  final corrections = _corrections(json);
 
-  test('${file.module}: every function of the file has a port and every port a function', () {
-    expect(ports.keys.toSet(), file.functions.keys.toSet());
-  });
+  if (!pending) {
+    test('${file.module}: every function of the file has a port and every port a function', () {
+      expect(ports.keys.toSet(), file.functions.keys.toSet());
+    });
 
-  test('${file.module}: every case of the file is read', () {
-    final caseLines = RegExp(r'^\s*\{"name":', multiLine: true).allMatches(json).length;
-    expect(file.caseCount, caseLines);
-  });
+    test('${file.module}: every case of the file is read', () {
+      final caseLines = RegExp(r'^\s*\{"name":', multiLine: true).allMatches(json).length;
+      expect(file.caseCount, caseLines);
+    });
+  }
 
   for (final function in file.functions.values) {
     final port = ports[function.name];
     if (port == null) continue;
-    test('${file.module}.${function.name}: ${function.cases.length} cases', () {
+    final tail = [for (final number in corrections[function.name]!) ' [corrected $number]'].join();
+    test('${file.module}.${function.name}: ${function.cases.length} cases$tail', () {
       final failures = <String>[];
       var excused = 0;
       for (final c in function.cases) {
@@ -149,6 +159,18 @@ void checkVectors(String json, Map<String, Port> ports) {
       );
     });
   }
+}
+
+/// The correction numbers of each function of a vector file, each once, in case order.
+Map<String, Set<String>> _corrections(String json) {
+  final root = jsonDecode(json) as Map<String, Object?>;
+  return {
+    for (final MapEntry(key: name, value: body) in (root['functions']! as Map<String, Object?>).entries)
+      name: {
+        for (final c in (body! as Map<String, Object?>)['cases']! as List<Object?>)
+          if ((c! as Map<String, Object?>)['corrected'] case final String number) number,
+      },
+  };
 }
 
 typedef _Verdict = ({String? failure, bool excused});

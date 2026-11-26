@@ -1,12 +1,17 @@
 /// Copies the reference vectors in `spec/vectors/*.json` into Dart files the core tests import.
 ///
-///   dart run tool/vectors.dart
+///   `dart run tool/vectors.dart [ROOT]`           write the copies of the workspace ROOT
+///   `dart run tool/vectors.dart --check [ROOT]`   compare the copies under ROOT with this workspace's vectors
+///
+/// ROOT is the current folder when not given. `--check` writes nothing and prints one line per copy that is
+/// missing, differs or has no source. Exit codes: 0 done, 1 a copy is stale, 64 wrong usage.
 ///
 /// Tests compiled to JavaScript or Wasm run in a browser and cannot read files outside their package,
 /// so each vector file is carried as a string constant in `packages/ilchon_core/test/vectors/`.
 /// `tool/test/vectors_test.dart` fails when a generated file differs from what this writes.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -14,11 +19,19 @@ import 'package:path/path.dart' as p;
 const String vectorSource = 'spec/vectors';
 const String vectorTarget = 'packages/ilchon_core/test/vectors';
 
+/// Vector files with no copy: no core test reads them.
+const Set<String> uncopiedVectors = {'seeded_entropy.json'};
+
 /// The generated files, by path relative to the workspace [root], and their content.
 Map<String, String> renderVectors(String root) {
-  final sources = Directory(
-    p.join(root, vectorSource),
-  ).listSync().whereType<File>().map((f) => f.path).where((path) => path.endsWith('.json')).toList()..sort();
+  final sources =
+      Directory(p.join(root, vectorSource))
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.path)
+          .where((path) => path.endsWith('.json') && !uncopiedVectors.contains(p.basename(path)))
+          .toList()
+        ..sort();
   return {
     for (final source in sources)
       p.join(vectorTarget, '${p.basenameWithoutExtension(source)}.g.dart'): _render(
@@ -35,8 +48,54 @@ String _render(String source, String json) {
       "const String $name = r'''\n$json''';\n";
 }
 
+/// How the copies under [copies] differ from what [root]'s vector files render to, one line per file.
+List<String> staleCopies(String root, String copies) {
+  final expected = renderVectors(root);
+  final target = Directory(p.join(copies, vectorTarget));
+  final found = {
+    if (target.existsSync())
+      for (final entry in target.listSync(recursive: true))
+        if (entry is! Directory) p.relative(entry.path, from: copies),
+  };
+  return [
+    for (final path in {...expected.keys, ...found}.toList()..sort())
+      if (!found.contains(path))
+        '$path is missing'
+      else if (!expected.containsKey(path))
+        '$path has no vector file'
+      else if (!_holds(File(p.join(copies, path)), expected[path]!))
+        '$path differs from its vector file',
+  ];
+}
+
+bool _holds(File file, String text) {
+  final actual = file.readAsBytesSync();
+  final expected = utf8.encode(text);
+  if (actual.length != expected.length) return false;
+  for (var i = 0; i < actual.length; i++) {
+    if (actual[i] != expected[i]) return false;
+  }
+  return true;
+}
+
 void main(List<String> args) {
-  final root = p.normalize(p.absolute(args.isEmpty ? '.' : args.first));
+  final check = args.isNotEmpty && args.first == '--check';
+  final rest = check ? args.sublist(1) : args;
+  if (rest.length > 1 || rest.any((a) => a.startsWith('-'))) {
+    stderr.writeln('ERROR usage: dart run tool/vectors.dart [--check] [ROOT]');
+    exitCode = 64;
+    return;
+  }
+  final root = p.normalize(p.absolute(rest.isEmpty ? '.' : rest.single));
+  if (check) {
+    final stale = staleCopies('.', root);
+    for (final line in stale) {
+      stderr.writeln('ERROR $line; run: dart run tool/vectors.dart');
+    }
+    if (stale.isEmpty) stdout.writeln('vectors: the copies are fresh');
+    exitCode = stale.isEmpty ? 0 : 1;
+    return;
+  }
   final target = Directory(p.join(root, vectorTarget));
   if (target.existsSync()) target.deleteSync(recursive: true);
   for (final MapEntry(key: path, value: text) in renderVectors(root).entries) {
