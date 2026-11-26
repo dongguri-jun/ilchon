@@ -190,8 +190,8 @@ let seeded = false
 
 /**
  * Runs `fn` with `crypto.getRandomValues` handing out the byte stream of `name`, continuing from call to
- * call, and puts the previous function back when `fn` returns or throws, or when its promise settles.
- * One seed at a time: a second call before then throws.
+ * call, and puts the previous function back when `fn` returns or throws.
+ * `fn` must be synchronous: a result with a `then` method is an error. A call inside `fn` is an error too.
  */
 export function withSeed<T>(name: string, fn: () => T): T {
   if (seeded) throw new Error(`withSeed is already running: ${name}`)
@@ -205,23 +205,17 @@ export function withSeed<T>(name: string, fn: () => T): T {
     new Uint8Array(array.buffer, array.byteOffset, array.byteLength).set(next(array.byteLength))
     return array
   }
-  const restore = () => {
+  Object.defineProperty(target, 'getRandomValues', { configurable: true, writable: true, value: fill })
+  seeded = true
+  try {
+    const result = fn()
+    if (typeof (result as { then?: unknown } | null | undefined)?.then === 'function') throw new Error(`withSeed takes a synchronous function: ${name}`)
+    return result
+  } finally {
     if (own) Object.defineProperty(target, 'getRandomValues', own)
     else Reflect.deleteProperty(target, 'getRandomValues')
     seeded = false
   }
-  Object.defineProperty(target, 'getRandomValues', { configurable: true, writable: true, value: fill })
-  seeded = true
-  let result: T
-  try {
-    result = fn()
-  } catch (e) {
-    restore()
-    throw e
-  }
-  if (result instanceof Promise) return result.finally(restore) as T
-  restore()
-  return result
 }
 
 function main(args: string[]): void {

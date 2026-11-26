@@ -60,12 +60,14 @@ test('a request the platform refuses is refused and uses no seeded bytes', () =>
   })
 })
 
-test('the real function is back after a return, a throw and a settled promise', async () => {
-  const real = crypto.getRandomValues
-  const assertRestored = () => {
-    assert.equal(crypto.getRandomValues, real)
-    assert.notEqual(take(32), FIXED.hex.slice(0, 64))
-  }
+const REAL = crypto.getRandomValues
+
+function assertRestored() {
+  assert.equal(crypto.getRandomValues, REAL)
+  assert.notEqual(take(32), FIXED.hex.slice(0, 64))
+}
+
+test('the real function is back after a return and after a throw', () => {
   withSeed(FIXED.name, () => take(1))
   assertRestored()
   assert.throws(
@@ -76,19 +78,28 @@ test('the real function is back after a return, a throw and a settled promise', 
     RangeError,
   )
   assertRestored()
-  const later = withSeed(FIXED.name, async () => {
+})
+
+test('a seed inside a seed is refused, and the outer stream goes on', () => {
+  withSeed(FIXED.name, () => {
     const first = take(10)
-    await Promise.resolve()
-    return first + take(54)
+    assert.throws(() => withSeed('other', () => 0), /already running/)
+    assert.equal(first + take(54), FIXED.hex)
   })
-  assert.throws(() => withSeed('other', () => 0), /already running/)
-  assert.equal(await later, FIXED.hex)
   assertRestored()
-  await assert.rejects(
-    withSeed(FIXED.name, () => Promise.reject(new TypeError('no'))),
-    TypeError,
+})
+
+test('a function whose result has a then method is refused, after the real function is back', () => {
+  // biome-ignore lint/suspicious/noThenProperty: thenables that are not promises are what is refused here
+  const results: Array<() => unknown> = [async () => 1, () => ({ then: () => {} }), () => Object.assign(() => 0, { then: () => {} })]
+  for (const fn of results) {
+    assert.throws(() => withSeed(FIXED.name, fn), /synchronous/)
+    assertRestored()
+  }
+  assert.equal(
+    withSeed(FIXED.name, () => take(64)),
+    FIXED.hex,
   )
-  assertRestored()
 })
 
 test('--dump prints the first bytes of the stream as one line of hex', () => {

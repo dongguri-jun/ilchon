@@ -9,7 +9,7 @@ pnpm check:vectors   # fail when the committed files differ from a fresh export 
 
 ## Files
 
-One file per module: `money.json`, `bolt11.json`, `onchain.json`, `pay.json`.
+One file per module: `money.json`, `bolt11.json`, `onchain.json`, `pay.json`. `seeded_entropy.json` is not a module file: see [Seeded random bytes](#seeded-random-bytes).
 
 ```json
 {
@@ -35,9 +35,9 @@ One file per module: `money.json`, `bolt11.json`, `onchain.json`, `pay.json`.
 
 ## Seeded random bytes
 
-Where a case needs random bytes, the export runs it inside `withSeed(name, …)` (`scripts/vectors/kit.ts`): `crypto.getRandomValues` then hands out the blocks `SHA-256(UTF-8(name) ‖ u32be(i))` for i = 0, 1, …, joined, each call taking the next bytes. `SeededEntropy` in `packages/ilchon_testkit` gives the same bytes for the same name.
+Where a case needs random bytes, the export runs it inside `withSeed(name, …)` (`scripts/vectors/kit.ts`): `crypto.getRandomValues` then hands out the blocks `SHA-256(UTF-8(name) ‖ u32be(i))` for i = 0, 1, …, joined, each call taking the next bytes. The function given to `withSeed` must be synchronous. `SeededEntropy` in `packages/ilchon_testkit` gives the same bytes for the same name.
 
-`seeded_entropy.json` holds the first 64 bytes of the stream of the name `t`. It is a fixed value, not written by `pnpm vectors`, and has no copy in the core tests: the Dart test carries the same hex.
+`seeded_entropy.json` holds the first 64 bytes of the stream of the name `t`. It is a fixed value: `pnpm vectors` writes it, `pnpm check:vectors` fails when it is missing or differs, and it has no copy in the core tests (the Dart test carries the same hex).
 
 ```bash
 pnpm -s exec tsx scripts/vectors/kit.ts --dump t 64
