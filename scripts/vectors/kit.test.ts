@@ -7,7 +7,11 @@ import { fileURLToPath } from 'node:url'
 import { randomBytes } from '@noble/hashes/utils.js'
 import { defineFunction, withSeed } from './kit'
 
-const FIXED = JSON.parse(readFileSync(new URL('../../spec/vectors/seeded_entropy.json', import.meta.url), 'utf8')) as { name: string; hex: string }
+/** The first 64 bytes of the stream of "t", computed apart from this code. */
+const FIXED = {
+  name: 't',
+  hex: '406a202b87a1b639417da4d2e5d2090b8e4d91be8a64ae09703d7d6a20f7a61252a52b481111ef298f3d54ecd4b0cba04acc745e8e543acb50df962a866c5abd',
+}
 
 const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex')
 const take = (length: number) => hex(crypto.getRandomValues(new Uint8Array(length)))
@@ -22,6 +26,15 @@ test('getRandomValues hands out the fixed stream, continuing across calls of any
     withSeed(FIXED.name, () => take(10) + take(0) + take(30) + take(24)),
     FIXED.hex,
   )
+})
+
+test('spec/vectors/seeded_entropy.json holds the fixed value, and the stream of its name gives it', () => {
+  const file = JSON.parse(readFileSync(new URL('../../spec/vectors/seeded_entropy.json', import.meta.url), 'utf8')) as { name: string; hex: string }
+  assert.equal(
+    withSeed(file.name, () => take(file.hex.length / 2)),
+    file.hex,
+  )
+  assert.equal(file.hex, FIXED.hex)
 })
 
 test('a view gets the bytes in place and nothing around it changes', () => {
