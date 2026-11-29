@@ -1,5 +1,5 @@
 /**
- * Writes the reference vectors for the payment, amount and protection rules to spec/vectors/*.json, produced by the
+ * Writes the reference vectors for the payment, amount, protection and identity rules to spec/vectors/*.json, produced by the
  * implementations in src/. Another implementation of the same rules (the Dart port) must reproduce every case.
  * Also writes spec/vectors/seeded_entropy.json, the first bytes of one seeded random stream.
  *
@@ -10,6 +10,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { bolt11Vectors } from './vectors/bolt11'
+import { identityVectors } from './vectors/identity'
 import { countCases, render, type VectorFile, withSeed } from './vectors/kit'
 import { moneyVectors } from './vectors/money'
 import { onchainVectors } from './vectors/onchain'
@@ -18,7 +19,7 @@ import { protectionVectors } from './vectors/protection'
 
 const DIR = new URL('../spec/vectors/', import.meta.url)
 
-const files: VectorFile[] = [moneyVectors(), onchainVectors(), bolt11Vectors(), payVectors(), protectionVectors()]
+const files: VectorFile[] = [moneyVectors(), onchainVectors(), bolt11Vectors(), payVectors(), protectionVectors(), identityVectors()]
 
 interface Output {
   name: string
