@@ -1,0 +1,14 @@
+{
+  "module": "spec_sample",
+  "source": "spec",
+  "constants": {},
+  "functions": {
+    "double": {
+      "args": ["value"],
+      "cases": [
+        {"name": "two", "input": {"value": 2}, "expected": 4},
+        {"name": "minus three", "input": {"value": -3}, "expected": -6}
+      ]
+    }
+  }
+}

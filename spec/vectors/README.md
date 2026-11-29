@@ -1,15 +1,17 @@
 # Reference vectors
 
-Input and result of the amount and payment rules in `src/lib/money`, `src/lib/bolt11`, `src/lib/onchain` and `src/lib/pay`, written by the TypeScript code itself, except where a case is marked `corrected`. Another implementation of the same rules is correct when it gives the same result for every case.
+Input and result of the amount and payment rules in `src/lib/money`, `src/lib/bolt11`, `src/lib/onchain` and `src/lib/pay`, written by the TypeScript code itself, except where a case is marked `corrected` and in [hand-written files](#hand-written-vectors). Another implementation of the same rules is correct when it gives the same result for every case.
 
 ```bash
 pnpm vectors         # write the files
-pnpm check:vectors   # fail when the committed files differ from a fresh export (part of pnpm check)
+pnpm check:vectors   # fail when an exported file differs from a fresh export, or a file is neither exported nor hand-written (part of pnpm check)
 ```
 
 ## Files
 
 One file per module: `money.json`, `bolt11.json`, `onchain.json`, `pay.json`. `seeded_entropy.json` is not a module file: see [Seeded random bytes](#seeded-random-bytes).
+
+A file name is lowercase letters and digits joined by single underscores and starts with a letter; the constant in its Dart copy `packages/ilchon_core/test/vectors/<name>.g.dart` is the file name in lowerCamelCase plus `Vectors` (`contact_list.json` gives `contactListVectors`).
 
 ```json
 {
@@ -32,6 +34,35 @@ One file per module: `money.json`, `bolt11.json`, `onchain.json`, `pay.json`. `s
 - `corrected: "<number>"` marks a case whose `expected` or `error` is not what the TypeScript code does today: it was replaced at export by the result the rules require, and the number names the correction. An implementation must give the replaced result. The Dart test of a function ends its name in `[corrected <number>]` for each correction among its cases. The export sets it through `defineFunction(…, { expectedOverride })` in `scripts/vectors/kit.ts`.
 - Cases that take an invoice (`secondsLeft`, `invoiceIssues`) pass the invoice as text: decode it first, then call the function.
 - Each case is on one line, so a changed case is one changed line.
+
+## Hand-written vectors
+
+A file with `"source": "spec"` at its top level is written by hand from the case table in the specification, not exported from the TypeScript code. Everything else (`module`, `constants`, `functions`, the cases and their fields such as `error` and `corrected`) has the format above; each `expected` or `error` is the result the table gives.
+
+```json
+{
+  "module": "spec_sample",
+  "source": "spec",
+  "constants": {},
+  "functions": {
+    "double": {
+      "args": ["value"],
+      "cases": [
+        { "name": "two", "input": { "value": 2 }, "expected": 4 }
+      ]
+    }
+  }
+}
+```
+
+To add or change one:
+
+1. Change the case table in the specification.
+2. Change the JSON file to match it.
+3. Run `dart run tool/vectors.dart`.
+4. Commit the JSON file and its `.g.dart` copy in the same commit.
+
+`pnpm vectors` does not write these files, and `pnpm check:vectors` does not compare them with an export: it prints `skip <file> (source spec)` for each. It fails with `not registered <file>` for a JSON file that has no such mark and that `scripts/export-vectors.ts` does not export. A file the script exports is compared whether or not it carries the mark. The Dart copy is made and checked for freshness the same way for both kinds.
 
 ## Seeded random bytes
 

@@ -4,11 +4,12 @@
  * Also writes spec/vectors/seeded_entropy.json, the first bytes of one seeded random stream.
  *
  *   pnpm vectors          write the files
- *   pnpm check:vectors    fail when the committed files differ from a fresh export
+ *   pnpm check:vectors    fail when an exported file differs from a fresh export, or a file is neither
+ *                         exported here nor marked "source": "spec" (written by hand, not compared)
  *
  * The file format and the tagged values are described in spec/vectors/README.md.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { bolt11Vectors } from './vectors/bolt11'
 import { identityVectors } from './vectors/identity'
 import { countCases, render, type VectorFile, withSeed } from './vectors/kit'
@@ -44,6 +45,25 @@ function seededEntropyOutput(name: string, length: number): Output {
 
 const outputs = [...files.map(moduleOutput), seededEntropyOutput('t', 64)]
 
+function otherFiles(): string[] {
+  const exported = new Set(outputs.map((o) => o.name))
+  return readdirSync(DIR, { withFileTypes: true })
+    .filter((e) => !e.isDirectory() && e.name.endsWith('.json') && !exported.has(e.name))
+    .map((e) => e.name)
+    .sort()
+}
+
+/** Why a file this script does not export cannot be accepted as written by hand, or null when it can. */
+function refusal(text: string): string | null {
+  let file: { source?: unknown } | null
+  try {
+    file = JSON.parse(text)
+  } catch {
+    return 'not valid JSON'
+  }
+  return file?.source === 'spec' ? null : 'not exported by scripts/export-vectors.ts and no "source": "spec"'
+}
+
 const check = process.argv.includes('--check')
 let stale = 0
 let total = 0
@@ -62,7 +82,18 @@ for (const { name, text, cases, checked, written } of outputs) {
     console.log(`wrote spec/vectors/${name} (${written})`)
   }
 }
-if (check && stale > 0) {
-  console.log(`\n${stale} file(s) out of date: run pnpm vectors and commit the result`)
-  process.exitCode = 1
-} else console.log(`\n${total} cases`)
+let unregistered = 0
+if (check) {
+  for (const name of otherFiles()) {
+    const reason = refusal(readFileSync(new URL(name, DIR), 'utf8'))
+    if (reason === null) console.log(`skip ${name} (source spec)`)
+    else {
+      unregistered++
+      console.log(`ERROR not registered ${name}: ${reason}`)
+    }
+  }
+}
+if (stale > 0) console.log(`\n${stale} file(s) out of date: run pnpm vectors and commit the result`)
+if (unregistered > 0) console.log(`\n${unregistered} file(s) not registered: add each to the export or mark it as written by hand (spec/vectors/README.md)`)
+if (stale > 0 || unregistered > 0) process.exitCode = 1
+else console.log(`\n${total} cases`)
