@@ -73,10 +73,29 @@ Map<String, Object?> _planShape(MergePlan plan) {
   };
 }
 
+/// The runner of the other functions compares returned values only, so this one, which also throws, is
+/// checked here.
+void _checkEncodeList(VectorFunction function) {
+  test('contact_list.encodeList: ${function.cases.length} cases', () {
+    final failures = <String>[];
+    for (final c in function.cases) {
+      final list = _list(Args(c.input).text('body'));
+      try {
+        final payload = encodeList(list);
+        if (c.outcome case Returned(:final value) when value == payload) continue;
+        failures.add('${c.name}: ${c.outcome is Threw ? 'returned instead of throwing' : 'returned another payload'}');
+      } on ListTooBig {
+        // The vector file records the class the other implementation threw.
+        if (c.outcome != const Threw('Error')) failures.add('${c.name}: threw ListTooBig');
+      }
+    }
+    expect(failures, isEmpty);
+  });
+}
+
 void main() {
   final file = VectorFile.parse(contactListVectors);
   final ports = {
-    'encodeList': Port((a) => encodeList(_list(a.text('body')))),
     'decodeList': Port(
       (a) {
         final copy = decodeList(a.text('payload'), a.text('myPubkey'), Instant(a.whole('nowMs')));
@@ -101,5 +120,6 @@ void main() {
     expect(emptyDigest, (file.constants! as Map<String, Object?>)['EMPTY_DIGEST']);
   });
 
+  _checkEncodeList(file.functions['encodeList']!);
   checkVectors(contactListVectors, ports, pending: true);
 }

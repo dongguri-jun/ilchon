@@ -3,12 +3,13 @@
 /// list happen outside.
 ///
 /// ```dart
-/// // Write my list, to be encrypted and published.
-/// final payload = encodeList(mine);
-/// if (payload == null) {
-///   tellThatTheListIsTooBig();
-/// } else if (digest(mine.contacts, mine.deleted) != emptyDigest) {
-///   publishEncrypted(payload);
+/// // Write my list, to be encrypted and published. A list with no entries is never published.
+/// if (digest(mine.contacts, mine.deleted) != emptyDigest) {
+///   try {
+///     publishEncrypted(encodeList(mine));
+///   } on ListTooBig {
+///     tellThatTheListIsTooBig();
+///   }
 /// }
 ///
 /// // Merge each copy found, one after another.

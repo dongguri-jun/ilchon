@@ -60,9 +60,18 @@ final class MergePlan {
 /// The digest of a list with no entries.
 const String emptyDigest = 'f0516b7dad2fbef711c7e4e74d63664f120214f494ba5889dab847d10c34c674';
 
+/// A contact list that is too big to be written.
+final class ListTooBig implements Exception {
+  /// A list that does not fit.
+  const ListTooBig();
+
+  @override
+  String toString() => 'list-too-big';
+}
+
 /// The text of [list], padded with spaces to exactly 32,768 UTF-8 bytes, entries sorted by public key.
-/// Null when the list does not fit even without padding: no entry is ever left out.
-String? encodeList(ContactList list) => throw UnimplementedError();
+/// Throws [ListTooBig] when the list does not fit even without padding: no entry is ever left out.
+String encodeList(ContactList list) => throw UnimplementedError();
 
 /// Reads one decrypted copy, entries sorted by public key and names trimmed. Null, and the copy is dropped
 /// whole, when anything in it is off: among others a wrong size, an entry of the wrong shape, an entry for

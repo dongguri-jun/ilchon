@@ -6,7 +6,7 @@
  * The lists and the plan that encodeList, digest, mergeInto and applyPlanTo take are passed as JSON text,
  * which holds their entries as the arrays they are: parse it, then call the function.
  *
- * encodeList: `expected` is the payload, or null where it threw Error('list-too-big').
+ * encodeList: a case with `error` is a list too big to write, where it threw Error('list-too-big').
  * decodeList: `expected` is null for a copy that is dropped whole.
  */
 import {
@@ -60,15 +60,6 @@ function listOfSize(size: number): ListBody {
   const list = bare('x'.repeat(left()))
   if (bytes(JSON.stringify({ ...list, p: '' })) !== size) throw new Error(`no list of ${size} bytes`)
   return list
-}
-
-function encodeOrRefuse(list: ListBody): string | null {
-  try {
-    return encodeList(list)
-  } catch (e) {
-    if (e instanceof Error && e.message === 'list-too-big') return null
-    throw e
-  }
 }
 
 /** The vectors of a function whose arguments are passed as JSON text. */
@@ -145,6 +136,17 @@ const ENCODE: Array<[string, [ListBody]]> = [
   ],
   ['L-6: unordered entries', [body(UNORDERED.c, UNORDERED.d)]],
 ]
+
+/** Fails the export when encodeList throws for another reason than the size: a case records only the class thrown. */
+function assertOnlyTooBigThrows(): void {
+  for (const [what, [list]] of ENCODE) {
+    try {
+      encodeList(list)
+    } catch (e) {
+      if (!(e instanceof Error) || e.message !== 'list-too-big') throw new Error(`${what}: threw ${String(e)}`)
+    }
+  }
+}
 
 const GOOD = { v: 1, c: [[hex(21), 'Kim', NOW - 1]], d: [[hex(22), NOW - 2]] }
 const withContact = (...entry: unknown[]) => padded({ ...GOOD, c: [entry] })
@@ -353,12 +355,13 @@ const APPLY: ApplySpec[] = [
 ]
 
 export function vectorFile(): VectorFile {
+  assertOnlyTooBigThrows()
   assertReadAndRejected()
   return {
     module: 'contact_list',
     constants: { LIST_BYTES, LIST_ENTRIES_MAX, LIST_FUTURE_MS, NAME_MAX, EMPTY_DIGEST },
     functions: {
-      encodeList: overJsonText(['body'], encodeOrRefuse, ENCODE),
+      encodeList: overJsonText(['body'], encodeList, ENCODE),
       decodeList: defineFunction(['payload', 'myPubkey', 'nowMs'], decodeList, DECODE),
       digest: overJsonText(['c', 'd'], digest, DIGEST),
       mergeInto: overJsonText(
