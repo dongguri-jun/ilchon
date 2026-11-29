@@ -243,7 +243,7 @@ const AMOUNT_LINKS: Array<[string, string]> = [
 
 const SATS_VALUES: number[] = [1, 2, 9, 10, 99, 100, 1000, 98039, 100_000, 123_456_789, 99_999_999, 100_000_000, 100_000_001, 1_000_000_000, 2_100_000_000_000_000, 2_099_999_999_999_999]
 
-export function onchainVectors(): VectorFile {
+export function vectorFile(): VectorFile {
   const sats: CaseSpec[] = SATS_VALUES.map((n): CaseSpec => [`${n}`, [n]])
   const badSats: CaseSpec[] = [
     ['0', [0]],

@@ -1,5 +1,5 @@
 /**
- * Writes the reference vectors for the payment, amount, protection, identity and message rules to spec/vectors/*.json, produced by the
+ * Writes the reference vectors of every module in scripts/vectors/ to spec/vectors/<module>.json, produced by the
  * implementations in src/. Another implementation of the same rules (the Dart port) must reproduce every case.
  * Also writes spec/vectors/seeded_entropy.json, the first bytes of one seeded random stream.
  *
@@ -10,18 +10,30 @@
  * The file format and the tagged values are described in spec/vectors/README.md.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { bolt11Vectors } from './vectors/bolt11'
-import { identityVectors } from './vectors/identity'
-import { countCases, render, type VectorFile, withSeed } from './vectors/kit'
-import { moneyVectors } from './vectors/money'
-import { onchainVectors } from './vectors/onchain'
-import { payVectors } from './vectors/pay'
-import { protectionVectors } from './vectors/protection'
-import { wireVectors } from './vectors/wire'
+import { basename } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { countCases, findVectorModules, render, type VectorFile, withSeed } from './vectors/kit'
 
 const DIR = new URL('../spec/vectors/', import.meta.url)
+const MODULES = fileURLToPath(new URL('./vectors/', import.meta.url))
 
-const files: VectorFile[] = [moneyVectors(), onchainVectors(), bolt11Vectors(), payVectors(), protectionVectors(), identityVectors(), wireVectors()]
+function refuseModule(name: string, reason: string): never {
+  console.log(`ERROR scripts/vectors/${name}.ts ${reason}`)
+  process.exit(1)
+}
+
+async function vectorFileOf(path: string): Promise<VectorFile> {
+  const name = basename(path, '.ts')
+  const { vectorFile } = (await import(pathToFileURL(path).href)) as { vectorFile?: () => VectorFile }
+  if (typeof vectorFile !== 'function') refuseModule(name, 'does not export a function vectorFile')
+  const file = vectorFile()
+  // The name check also keeps two modules from writing the same file.
+  if (file.module !== name) refuseModule(name, `gives the module "${file.module}", not "${name}"`)
+  return file
+}
+
+const files: VectorFile[] = []
+for (const path of findVectorModules(MODULES)) files.push(await vectorFileOf(path))
 
 interface Output {
   name: string

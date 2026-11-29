@@ -11,7 +11,8 @@
  * Every other number is a plain JSON number, and a plain integer is always a safe integer.
  */
 import { createHash } from 'node:crypto'
-import { realpathSync } from 'node:fs'
+import { readdirSync, realpathSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
@@ -108,6 +109,15 @@ export function defineFunction(argNames: string[], impl: (...args: never[]) => u
   })
   for (const name of overrides.keys()) if (!seen.has(name)) throw new Error(`override for a missing case: ${name}`)
   return { args: argNames, cases }
+}
+
+/** The vector modules in `dir`, as paths in name order: every `.ts` file except `kit.ts` and `*.test.ts`. */
+export function findVectorModules(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.ts') && !e.name.endsWith('.test.ts') && e.name !== 'kit.ts')
+    .map((e) => e.name)
+    .sort()
+    .map((name) => join(dir, name))
 }
 
 /** One case per line, so a changed case is one changed line. */

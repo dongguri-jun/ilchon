@@ -127,7 +127,7 @@ const TEXTS: Array<[string, string]> = [
   ['a link with a req- parameter then an address', `bitcoin:${ADDR}?req-x=1 ${ADDR}`],
 ]
 
-export function payVectors(): VectorFile {
+export function vectorFile(): VectorFile {
   return {
     module: 'pay',
     constants: { PAY_TOKEN_MAX },

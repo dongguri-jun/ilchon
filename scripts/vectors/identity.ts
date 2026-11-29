@@ -86,7 +86,7 @@ const KEPT_DIAERESIS: Array<[name: string, text: string, unknownPosition: number
 const corrected = (expected: (text: string, unknownPosition: number) => unknown) =>
   Object.fromEntries(KEPT_DIAERESIS.map(([name, text, position]) => [name, { corrected: 'O-7', expected: expected(text, position) }]))
 
-export function identityVectors(): VectorFile {
+export function vectorFile(): VectorFile {
   return {
     module: 'identity',
     constants: {},

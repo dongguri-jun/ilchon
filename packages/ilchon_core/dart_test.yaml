@@ -3,11 +3,83 @@
 tags:
   web:
     description: Pure rules whose results must be identical on the VM, dart2js and dart2wasm.
+
   zone-pending-vec-wire:
     skip: "not implemented yet"
+
   zone-pending-vec-identity:
     skip: "not implemented yet"
+
   zone-pending-vec-protection:
+    skip: "not implemented yet"
+
+  zone-pending-vec-shared:
+    skip: "not implemented yet"
+
+  zone-pending-vec-offer:
+    skip: "not implemented yet"
+
+  zone-pending-vec-connect:
+    skip: "not implemented yet"
+
+  zone-pending-vec-contact_list:
+    skip: "not implemented yet"
+
+  zone-pending-vec-trade:
+    skip: "not implemented yet"
+
+  zone-pending-vec-rates:
+    skip: "not implemented yet"
+
+  zone-pending-vec-lnaddress:
+    skip: "not implemented yet"
+
+  zone-pending-vec-offer_notice:
+    skip: "not implemented yet"
+
+  zone-pending-vec-push_token:
+    skip: "not implemented yet"
+
+  zone-pending-relationship:
+    skip: "not implemented yet"
+
+  zone-pending-outbound:
+    skip: "not implemented yet"
+
+  zone-pending-channel:
+    skip: "not implemented yet"
+
+  zone-pending-inbox:
+    skip: "not implemented yet"
+
+  zone-pending-trade:
+    skip: "not implemented yet"
+
+  zone-pending-recovery:
+    skip: "not implemented yet"
+
+  zone-pending-identity:
+    skip: "not implemented yet"
+
+  zone-pending-storage:
+    skip: "not implemented yet"
+
+  zone-pending-preferences:
+    skip: "not implemented yet"
+
+  zone-pending-support_log:
+    skip: "not implemented yet"
+
+  zone-pending-support_log-sweep:
+    skip: "not implemented yet"
+
+  zone-pending-leak:
+    skip: "not implemented yet"
+
+  zone-pending-offer:
+    skip: "not implemented yet"
+
+  zone-pending-notify:
     skip: "not implemented yet"
 
 timeout: 10s

@@ -274,7 +274,7 @@ const SERIES: Array<[string, PageEvent[]]> = [
   ['focus, a touch and a tap with no cover do nothing', [focus(0), touch(1), tap(2)]],
 ]
 
-export function protectionVectors(): VectorFile {
+export function vectorFile(): VectorFile {
   assertOnlyListedPinsRefused()
   const functions: VectorFile['functions'] = {
     checkPin: defineFunction(['pin'], pinRefusal, PIN_CASES),

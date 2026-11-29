@@ -158,7 +158,7 @@ function checkPaddedRead(): void {
   }
 }
 
-export function wireVectors(): VectorFile {
+export function vectorFile(): VectorFile {
   checkPaddedRead()
   const read = (cases: Array<[string, string]>) => cases.map(([name, content]): CaseSpec => [name, [content]])
   return {

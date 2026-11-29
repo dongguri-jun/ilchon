@@ -250,7 +250,7 @@ function addNow(label: string, invoice: string, expiresAt: number): void {
   for (const at of [...moments].sort((x, y) => x - y)) NOW_CASES.push([`${label} at ${at}`, invoice, at])
 }
 
-export function bolt11Vectors(): VectorFile {
+export function vectorFile(): VectorFile {
   const coffeeBuilt = build('lnbc1m', [tagged(6, intWords(60, 2))])
   const noAmountBuilt = build('lnbc')
   const regtestBuilt = build('lnbcrt1m')

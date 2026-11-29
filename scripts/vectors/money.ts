@@ -229,7 +229,7 @@ function limitPairs(): CaseSpec[] {
   return out
 }
 
-export function moneyVectors(): VectorFile {
+export function vectorFile(): VectorFile {
   const sats: CaseSpec[] = []
   const rates: Array<[Currency, number | undefined, string]> = [
     ['KRW', 150_000_000, 'KRW 150,000,000'],
