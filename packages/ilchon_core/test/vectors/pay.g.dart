@@ -174,7 +174,7 @@ const String payVectors = r'''
         {"name":"mixed case address","input":{"token":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7KV8F3T4"},"expected":null},
         {"name":"zero-width space","input":{"token":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3​t4"},"expected":null},
         {"name":"Cyrillic a","input":{"token":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3tа"},"expected":null},
-        {"name":"Kelvin sign in an upper case address","input":{"token":"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"},"expected":{"kind":"onchain","id":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4","amountSats":null,"expiresAt":null,"mainnet":true,"req":{"address":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4","sats":null,"uri":"bitcoin:bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"}}},
+        {"name":"Kelvin sign in an upper case address","input":{"token":"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"},"expected":null,"corrected":"P-8"},
         {"name":"digits that look like base58","input":{"token":"1234567890123456789012345678"},"expected":null},
         {"name":"a 26-character token starting with 1","input":{"token":"1BvBMSEYstWetqTFn5Au4m4GFg"},"expected":null},
         {"name":"a 25-character token starting with 1","input":{"token":"1BvBMSEYstWetqTFn5Au4m4GF"},"expected":null},

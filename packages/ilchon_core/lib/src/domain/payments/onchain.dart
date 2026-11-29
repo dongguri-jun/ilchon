@@ -43,14 +43,15 @@ final class ParsedAddress {
 
 /// [text] as a mainnet address someone can pay today (p2pkh, p2sh, p2wpkh, p2wsh, p2tr), or null.
 ///
-/// White space around it is ignored. Segwit version 2 and later, and version 1 programs that are not 32
-/// bytes, are valid by BIP-350 but refused: some wallets cannot send to them.
+/// White space around it is ignored. A `bc1` string holding a character outside ASCII is not bech32
+/// (BIP-173). Segwit version 2 and later, and version 1 programs that are not 32 bytes, are valid by BIP-350
+/// but refused: some wallets cannot send to them.
 ParsedAddress? parseAddress(String text) {
   final s = trimWhitespace(text);
   if (s.isEmpty || s.length > maxAddressLength) return null;
 
   if (startsWithIgnoringCase(s, 'bc1')) {
-    if (hasMixedCase(s)) return null;
+    if (hasNonAscii(s) || hasMixedCase(s)) return null;
     final t = lowerAscii(s);
     final (data, checksum) = switch ((
       decodeBech32(t, Bech32Checksum.bech32),
@@ -105,7 +106,8 @@ const List<String> _lightningPrefixes = ['lightning:', 'lnbc', 'lntb', 'lnurl1',
 /// Why [text] is not an address [parseAddress] accepts; null exactly when it accepts it.
 ///
 /// The network is judged only after the checksum passes: a string that fails its checksum is a typo
-/// whatever it starts with.
+/// whatever it starts with. A `bc1`, `tb1` or `bcrt1` string holding a character outside ASCII is judged as
+/// one that fails its checksum, unless its ASCII letters are of mixed case, which is a typo at any length.
 AddressProblem? addressProblem(String text) {
   final s = trimWhitespace(text);
   if (s.isEmpty) return AddressProblem.invalid;
@@ -122,8 +124,10 @@ AddressProblem? addressProblem(String text) {
 
   if (['bc1', 'tb1', 'bcrt1'].any((p) => startsWithIgnoringCase(s, p))) {
     if (hasMixedCase(s)) return AddressProblem.typo;
-    final t = lowerAscii(s);
-    final prefix = (decodeBech32(t, Bech32Checksum.bech32) ?? decodeBech32(t, Bech32Checksum.bech32m))?.prefix;
+    final t = hasNonAscii(s) ? null : lowerAscii(s);
+    final prefix = t == null
+        ? null
+        : (decodeBech32(t, Bech32Checksum.bech32) ?? decodeBech32(t, Bech32Checksum.bech32m))?.prefix;
     return switch (prefix) {
       null => s.length >= 14 ? AddressProblem.typo : AddressProblem.invalid,
       'tb' || 'bcrt' => AddressProblem.testnet,

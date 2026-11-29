@@ -141,6 +141,11 @@ export function payVectors(): VectorFile {
         ['token'],
         payRefOf,
         [...TOKENS, ...TRAILING].map(([n, s]): CaseSpec => [n, [s]]),
+        {
+          expectedOverride: {
+            'Kelvin sign in an upper case address': { corrected: 'P-8', expected: null },
+          },
+        },
       ),
       splitText: defineFunction(
         ['text'],

@@ -91,7 +91,7 @@
         {"name":"no-break space after it","input":{"text":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 "},"expected":{"address":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4","kind":"p2wpkh"}},
         {"name":"zero-width space after it","input":{"text":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4​"},"expected":null},
         {"name":"no-break space before it","input":{"text":" bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"},"expected":{"address":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4","kind":"p2wpkh"}},
-        {"name":"upper case with the Kelvin sign for K","input":{"text":"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"},"expected":{"address":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4","kind":"p2wpkh"}},
+        {"name":"upper case with the Kelvin sign for K","input":{"text":"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"},"expected":null,"corrected":"P-8"},
         {"name":"upper case with a Cyrillic letter","input":{"text":"BC1QW508D6QEJXTDG4У5R3ZARVARY0C5XW7KV8F3T4"},"expected":null},
         {"name":"base58 with a trailing space","input":{"text":"1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2 "},"expected":{"address":"1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2","kind":"p2pkh"}},
         {"name":"base58 with a space inside","input":{"text":"1BvBMSEYst WetqTFn5Au4m4GFg7xJaNVN2"},"expected":null},
@@ -139,7 +139,8 @@
         {"name":"base58, U+205F medium mathematical space around the token","input":{"text":" 1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2 "},"expected":{"address":"1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2","kind":"p2pkh"}},
         {"name":"base58, U+2060 word joiner around the token","input":{"text":"⁠1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2⁠"},"expected":null},
         {"name":"base58, U+3000 ideographic space around the token","input":{"text":"　1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2　"},"expected":{"address":"1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2","kind":"p2pkh"}},
-        {"name":"base58, U+FEFF byte order mark around the token","input":{"text":"﻿1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2﻿"},"expected":{"address":"1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2","kind":"p2pkh"}}
+        {"name":"base58, U+FEFF byte order mark around the token","input":{"text":"﻿1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2﻿"},"expected":{"address":"1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2","kind":"p2pkh"}},
+        {"name":"lower case with the Kelvin sign for k","input":{"text":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7Kv8f3t4"},"expected":null}
       ]
     },
     "addressProblem": {
@@ -212,8 +213,8 @@
         {"name":"base58 payload of 20 bytes","input":{"text":"111111111111111111117K4nzc"},"expected":"invalid"},
         {"name":"zero-width space inside","input":{"text":"bc1qw508d6qejxtdg4y5​r3zarvary0c5xw7kv8f3t4"},"expected":"typo"},
         {"name":"Cyrillic a at the end","input":{"text":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3tа"},"expected":"typo"},
-        {"name":"upper case with the Kelvin sign for K","input":{"text":"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"},"expected":null},
-        {"name":"testnet upper case with the Kelvin sign for K","input":{"text":"TB1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KXPJZSX"},"expected":"testnet"},
+        {"name":"upper case with the Kelvin sign for K","input":{"text":"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"},"expected":"typo","corrected":"P-8"},
+        {"name":"testnet upper case with the Kelvin sign for K","input":{"text":"TB1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KXPJZSX"},"expected":"typo","corrected":"P-8"},
         {"name":"well-formed but refused tb1qrp33g0q5c5","input":{"text":"tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sl5k7"},"expected":"testnet"},
         {"name":"well-formed but refused tb1qqqqqp399et","input":{"text":"tb1qqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsesrxh6hy"},"expected":"testnet"},
         {"name":"well-formed but refused tb1pqqqqp399et","input":{"text":"tb1pqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsesf3hn0c"},"expected":"testnet"},
@@ -259,15 +260,22 @@
         {"name":"look-alike: no-break space after it","input":{"text":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 "},"expected":null},
         {"name":"look-alike: zero-width space after it","input":{"text":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4​"},"expected":"typo"},
         {"name":"look-alike: no-break space before it","input":{"text":" bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"},"expected":null},
-        {"name":"look-alike: upper case with the Kelvin sign for K","input":{"text":"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"},"expected":null},
+        {"name":"look-alike: upper case with the Kelvin sign for K","input":{"text":"BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"},"expected":"typo","corrected":"P-8"},
         {"name":"look-alike: upper case with a Cyrillic letter","input":{"text":"BC1QW508D6QEJXTDG4У5R3ZARVARY0C5XW7KV8F3T4"},"expected":"typo"},
         {"name":"look-alike: base58 with a trailing space","input":{"text":"1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2 "},"expected":null},
         {"name":"look-alike: base58 with a space inside","input":{"text":"1BvBMSEYst WetqTFn5Au4m4GFg7xJaNVN2"},"expected":"invalid"},
         {"name":"look-alike: base58 with a zero-width space","input":{"text":"1BvBM​SEYstWetqTFn5Au4m4GFg7xJaNVN2"},"expected":"invalid"},
-        {"name":"short, accented capital after the prefix is mixed case","input":{"text":"bc1Éqqqqqqqq"},"expected":"typo"},
+        {"name":"short, accented capital after the prefix is not mixed case","input":{"text":"bc1Éqqqqqqqq"},"expected":"invalid","corrected":"P-8"},
         {"name":"short, accented lower case only","input":{"text":"bc1éqqqqqqqq"},"expected":"invalid"},
-        {"name":"short, accented capitals and lower case prefix","input":{"text":"bc1ÉÉÉÉÉÉÉÉ"},"expected":"typo"},
+        {"name":"short, accented capitals and lower case prefix","input":{"text":"bc1ÉÉÉÉÉÉÉÉ"},"expected":"invalid","corrected":"P-8"},
         {"name":"short, all upper case with an accented capital","input":{"text":"BC1ÉQQQQQQQQ"},"expected":"invalid"},
+        {"name":"bc1 non-ASCII capital and lower case, short","input":{"text":"bc1qÄ"},"expected":"invalid","corrected":"P-8"},
+        {"name":"tb1 non-ASCII capital and lower case, short","input":{"text":"tb1qÄ"},"expected":"invalid","corrected":"P-8"},
+        {"name":"bcrt1 non-ASCII capital and lower case, short","input":{"text":"bcrt1qÄ"},"expected":"invalid","corrected":"P-8"},
+        {"name":"lower case with the Kelvin sign for k","input":{"text":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7Kv8f3t4"},"expected":"typo"},
+        {"name":"short, mixed ASCII case and an accented capital","input":{"text":"bc1QqÄ"},"expected":"typo"},
+        {"name":"13 characters, accented lower case after the prefix","input":{"text":"bc1qqqqqqqqqé"},"expected":"invalid"},
+        {"name":"14 characters, accented lower case after the prefix","input":{"text":"bc1qqqqqqqqqqé"},"expected":"typo"},
         {"name":"non-string number","input":{"text":42},"expected":"invalid","outOfDomain":true},
         {"name":"non-string null","input":{"text":null},"expected":"invalid","outOfDomain":true},
         {"name":"tab around the token","input":{"text":"\tbc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4\t"},"expected":null},
@@ -468,7 +476,8 @@
         {"name":"bare address, U+205F medium mathematical space around the token","input":{"token":" bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 "},"expected":{"address":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4","sats":null,"uri":"bitcoin:bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"}},
         {"name":"bare address, U+2060 word joiner around the token","input":{"token":"⁠bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4⁠"},"expected":null},
         {"name":"bare address, U+3000 ideographic space around the token","input":{"token":"　bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4　"},"expected":{"address":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4","sats":null,"uri":"bitcoin:bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"}},
-        {"name":"bare address, U+FEFF byte order mark around the token","input":{"token":"﻿bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4﻿"},"expected":{"address":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4","sats":null,"uri":"bitcoin:bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"}}
+        {"name":"bare address, U+FEFF byte order mark around the token","input":{"token":"﻿bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4﻿"},"expected":{"address":"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4","sats":null,"uri":"bitcoin:bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"}},
+        {"name":"bitcoin: link with the Kelvin sign in an upper case address","input":{"token":"bitcoin:BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"},"expected":null,"corrected":"P-8"}
       ]
     },
     "onchainCardValues": {

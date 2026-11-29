@@ -51,22 +51,18 @@ List<String> splitAtWhitespace(String text, {bool keepSeparators = false}) {
   return parts;
 }
 
-/// Whether [text] holds both a letter lowering changes and a letter raising changes: the bech32 "mixed
-/// case" test, `text != text.toLowerCase() && text != text.toUpperCase()` of the web platform. Letters
-/// outside ASCII are judged by the case mapping of the compile target.
+/// Whether [text] holds a character outside ASCII: a UTF-16 unit of 0x80 or more.
+bool hasNonAscii(String text) => text.codeUnits.any((unit) => unit >= 0x80);
+
+/// Whether [text] holds both an upper-case and a lower-case ASCII letter: the bech32 "mixed case" test.
+/// Characters outside ASCII have no case here, because their case mapping differs between compile targets.
 bool hasMixedCase(String text) {
-  var lowerable = false;
-  var raisable = false;
-  for (final rune in text.runes) {
-    if (rune < 0x80) {
-      if (isUpperAscii(rune)) lowerable = true;
-      if (rune >= 0x61 && rune <= 0x7a) raisable = true;
-    } else {
-      final letter = String.fromCharCode(rune);
-      if (letter.toLowerCase() != letter) lowerable = true;
-      if (letter.toUpperCase() != letter) raisable = true;
-    }
-    if (lowerable && raisable) return true;
+  var upper = false;
+  var lower = false;
+  for (final unit in text.codeUnits) {
+    if (isUpperAscii(unit)) upper = true;
+    if (unit >= 0x61 && unit <= 0x7a) lower = true;
+    if (upper && lower) return true;
   }
   return false;
 }
