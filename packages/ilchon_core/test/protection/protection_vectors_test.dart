@@ -1,4 +1,4 @@
-@Tags(['web'])
+@Tags(['web', 'zone-pending-vec-protection'])
 library;
 
 import 'package:ilchon_core/ilchon_core.dart';

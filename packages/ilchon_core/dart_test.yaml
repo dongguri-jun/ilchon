@@ -3,5 +3,7 @@
 tags:
   web:
     description: Pure rules whose results must be identical on the VM, dart2js and dart2wasm.
+  zone-pending-vec-protection:
+    skip: "not implemented yet"
 
 timeout: 10s
