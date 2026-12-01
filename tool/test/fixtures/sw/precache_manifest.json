@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "entries": [
+    { "url": "_headers", "hash": "0c5e1b9a", "size": 18, "urlHashed": false },
+    { "url": "assets/AssetManifest.bin.c820842b.json", "hash": "c820842b", "size": 322, "urlHashed": true },
+    { "url": "assets/assets/my%20image.7ab2525f.png", "hash": "7ab2525f", "size": 917, "urlHashed": true },
+    { "url": "assets/fonts/MaterialIcons-Regular.f107570d.otf", "hash": "f107570d", "size": 1645184, "urlHashed": true },
+    { "url": "boot-splash.js", "hash": "51d0c2e8", "size": 640, "urlHashed": false },
+    { "url": "canvaskit/chromium/canvaskit.wasm", "hash": "9b1e44a0", "size": 5700000, "urlHashed": false },
+    { "url": "flutter_bootstrap.js", "hash": "f41d46b0", "size": 9600, "urlHashed": false },
+    { "url": "icons/Icon-192.png", "hash": "3dce9907", "size": 5292, "urlHashed": false },
+    { "url": "ilchon_mdk_facade.4e7a90c3.js", "hash": "4e7a90c3", "size": 20480, "urlHashed": true },
+    { "url": "ilchon_mdk_facade_bg.b62f18d5.wasm", "hash": "b62f18d5", "size": 2400000, "urlHashed": true },
+    { "url": "index.html", "hash": "a1320428", "size": 1200, "urlHashed": false },
+    { "url": "install-capture.js", "hash": "8a07f3b1", "size": 410, "urlHashed": false },
+    { "url": "main.dart.19fcd24e.wasm", "hash": "19fcd24e", "size": 1500000, "urlHashed": true },
+    { "url": "main.dart.58275bb7.mjs", "hash": "58275bb7", "size": 30000, "urlHashed": true },
+    { "url": "main.dart.ad0947bb.js", "hash": "ad0947bb", "size": 1800000, "urlHashed": true },
+    { "url": "manifest.json", "hash": "e17c0463", "size": 920, "urlHashed": false },
+    { "url": "sw.js", "hash": "27b4d6fe", "size": 3000, "urlHashed": false }
+  ]
+}

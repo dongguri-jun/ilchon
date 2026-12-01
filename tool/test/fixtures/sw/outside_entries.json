@@ -1,0 +1,19 @@
+[
+  { "url": "wss://relay.example.com/", "hash": "00000001", "size": 1, "urlHashed": false },
+  { "url": "https://price.example.com/v1/btc.json", "hash": "00000002", "size": 1, "urlHashed": false },
+  { "url": "https://wallet.example.com/.well-known/lnurlp/alice", "hash": "00000003", "size": 1, "urlHashed": false },
+  { "url": "https://profiles.example.com/icons/avatar.png", "hash": "00000004", "size": 1, "urlHashed": true },
+  { "url": "https://mdk.example.com/ilchon_mdk_facade.0a0a0a0a.js", "hash": "0a0a0a0a", "size": 1, "urlHashed": true },
+  { "url": "//cdn.example.com/lib.js", "hash": "00000005", "size": 1, "urlHashed": false },
+  { "url": "\\\\cdn.example.com\\lib.js", "hash": "00000006", "size": 1, "urlHashed": false },
+  { "url": "data:text/javascript,void0", "hash": "00000007", "size": 1, "urlHashed": false },
+  { "url": "/\t/cdn.example.com/lib.js", "hash": "00000008", "size": 1, "urlHashed": false },
+  { "url": ".well-known/lnurlp/alice", "hash": "00000009", "size": 1, "urlHashed": false },
+  { "url": "userdata/backup.json", "hash": "0000000a", "size": 1, "urlHashed": false },
+  { "url": "api/messages", "hash": "0000000b", "size": 1, "urlHashed": false },
+  { "url": "assets/../userdata/contacts.json", "hash": "0000000c", "size": 1, "urlHashed": false },
+  { "url": "../userdata/keys.json", "hash": "0000000d", "size": 1, "urlHashed": false },
+  { "url": "/profile.json", "hash": "0000000e", "size": 1, "urlHashed": false },
+  { "url": "index.html?npub=npub1example", "hash": "0000000f", "size": 1, "urlHashed": false },
+  { "url": "index.html#invite=example", "hash": "00000010", "size": 1, "urlHashed": false }
+]
