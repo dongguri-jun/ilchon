@@ -29,6 +29,7 @@
 ///   files under `assets/`, `canvaskit/` and `icons/`, and the MDK files. The worker script itself, addresses
 ///   of other origins, addresses with a query or fragment and every other path are left out, one
 ///   `sw-manifest skipped` line each.
+/// - User data lives only in browser storage, never in the build folder, so every build output file in these places is treated as public; there is no filtering by name.
 ///
 /// Exit codes: 0 written, 1 a file is missing or cannot be used (the `--out` file stays as it was), 64 wrong usage.
 library;
